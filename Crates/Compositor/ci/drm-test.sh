@@ -44,21 +44,27 @@ check kill -0 $CP
 check sudo test -S /tmp/xdg/wayland-1
 
 echo auto | sudo tee $D/control > /dev/null
-sudo sh -c "cat $D/data > crc.all" &
-sleep 1
-last() { sudo tail -n 1 crc.all | awk '{print $2}'; }
-echo "move 1 0 5" >&3
-sleep 2
-A=$(last)
-echo "move 5 5 80" >&3
-sleep 2
-B=$(last)
-N=$(sudo wc -l < crc.all)
+snap() {
+  for try in 1 2 3; do
+    sudo timeout 4 cat $D/data > snap.out 2> snap.err &
+    P=$!
+    sleep 1
+    echo "$1" >&3
+    wait $P
+    grep -q . snap.err || break
+    sleep 1
+  done
+  awk 'NF>1{print $2}' snap.out | tail -n 1
+}
+A=$(snap "move 3 0 20")
+B=$(snap "move 8 8 80")
 sudo env XDG_RUNTIME_DIR=/tmp/xdg WAYLAND_DISPLAY=wayland-1 weston-simple-shm > client.log 2>&1 &
-sleep 4
-C=$(sudo tail -n +$((N + 1)) crc.all | awk '{print $2}' | sort -u | wc -l)
-echo "crc idle: $A"
-echo "crc pointer moved: $B"
+sleep 2
+sudo timeout 4 cat $D/data > snap.out 2> snap.err
+C=$(awk 'NF>1{print $2}' snap.out | sort -u | wc -l)
+cat snap.err
+echo "crc after small move: $A"
+echo "crc after large move: $B"
 echo "distinct crc with client: $C"
 check test -n "$A"
 check test -n "$B"
@@ -75,7 +81,6 @@ check test "$RC" -eq 0
 
 sudo pkill weston-simple-s
 sudo pkill seatd
-sudo pkill -f "cat $D/data"
 sudo pkill -f uinput.py
 echo "=== compositor log"; cat comp.log
 echo "=== client log"; head -20 client.log

@@ -14,18 +14,25 @@ jobs:
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
         (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools strace python3 && exit 0; sleep 3; done; exit 1)
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; apt-cache policy bolt-20 | head -n 3; sudo -E apt-get install -y -qq -o Acquire::Retries=3 --no-install-recommends bolt-20 || echo 'BOLT package bolt-20 unavailable'; ls /usr/lib/llvm-20/bin/ | grep -E 'bolt|fdata' || true)
         RUSTUP_MAX_RETRIES=10 rustup toolchain install nightly --profile minimal --no-self-update
         rustc +nightly -Vv
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
         cargo +nightly update --config 'net.retry=10'
         grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
-        S=$(date +%s)
-        cargo +nightly build --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
-        echo "build seconds: $(( $(date +%s) - S ))"
-        ls -l target/release/subsystem-for-arxumbra
+        bash Crates/Subsystem-for-Arxumbra/ci/pgo.sh pgo pgobolt 2>&1 | tee pgo.out
+        F=pgo-out/pgobolt; [ -x $F ] || F=pgo-out/pgo; test -x $F; echo "final binary: $F"; ls -l $F
         cargo +nightly check --no-default-features --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
         cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
-        bash Crates/Subsystem-for-Arxumbra/ci/drm-test.sh target/release/subsystem-for-arxumbra
+        bash Crates/Subsystem-for-Arxumbra/ci/drm-test.sh $F
+        mkdir dist
+        cp $F dist/x86_64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        sha256sum dist/*
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: x86_64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        path: dist/x86_64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        if-no-files-found: error
   AArch64-Linux-Compositor:
     name: AArch64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
     runs-on: ubuntu-24.04-arm
@@ -37,15 +44,22 @@ jobs:
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
         (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools strace python3 && exit 0; sleep 3; done; exit 1)
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; apt-cache policy bolt-20 | head -n 3; sudo -E apt-get install -y -qq -o Acquire::Retries=3 --no-install-recommends bolt-20 || echo 'BOLT package bolt-20 unavailable'; ls /usr/lib/llvm-20/bin/ | grep -E 'bolt|fdata' || true)
         RUSTUP_MAX_RETRIES=10 rustup toolchain install nightly --profile minimal --no-self-update
         rustc +nightly -Vv
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
         cargo +nightly update --config 'net.retry=10'
         grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
-        S=$(date +%s)
-        cargo +nightly build --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
-        echo "build seconds: $(( $(date +%s) - S ))"
-        ls -l target/release/subsystem-for-arxumbra
+        bash Crates/Subsystem-for-Arxumbra/ci/pgo.sh pgo pgobolt 2>&1 | tee pgo.out
+        F=pgo-out/pgobolt; [ -x $F ] || F=pgo-out/pgo; test -x $F; echo "final binary: $F"; ls -l $F
         cargo +nightly check --no-default-features --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
         cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
-        bash Crates/Subsystem-for-Arxumbra/ci/drm-test.sh target/release/subsystem-for-arxumbra
+        bash Crates/Subsystem-for-Arxumbra/ci/drm-test.sh $F
+        mkdir dist
+        cp $F dist/AArch64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        sha256sum dist/*
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: AArch64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        path: dist/AArch64-Linux-Subsystem-for-Arxumbra-Compositor-Daylight-v0.0.0.0.0.0-s2
+        if-no-files-found: error

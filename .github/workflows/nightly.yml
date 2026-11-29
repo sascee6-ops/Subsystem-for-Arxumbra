@@ -13,7 +13,7 @@ jobs:
         git init -q .
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
-        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 python3 && exit 0; sleep 3; done; exit 1)
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools python3 && exit 0; sleep 3; done; exit 1)
         RUSTUP_MAX_RETRIES=10 rustup toolchain install stable --profile minimal --no-self-update
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
         S=$(date +%s)
@@ -32,7 +32,7 @@ jobs:
         git init -q .
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
-        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 python3 && exit 0; sleep 3; done; exit 1)
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools python3 && exit 0; sleep 3; done; exit 1)
         RUSTUP_MAX_RETRIES=10 rustup toolchain install stable --profile minimal --no-self-update
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
         S=$(date +%s)

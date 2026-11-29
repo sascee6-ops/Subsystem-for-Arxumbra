@@ -10,15 +10,16 @@ m() { sudo timeout 90 python3 "$HERE/measure.py" "$@"; }
 emit() { echo "E2E $LABEL $*"; }
 uin() {
   local key=$1 n
-  n=$(grep -c "^$key" uinput.log)
+  n=$(grep -c "^done" uinput.log)
   echo "$2" >&3
   for i in $(seq 1 900); do
-    [ "$(grep -c "^$key" uinput.log)" -gt "$n" ] && break
+    [ "$(grep -c "^done" uinput.log)" -gt "$n" ] && break
     sleep 0.1
   done
-  grep "^$key" uinput.log | tail -n 1
+  grep -E "^($key|error)" uinput.log | tail -n 1
 }
 
+sudo rm -rf /tmp/xdg
 sudo mkdir -p /tmp/xdg
 sudo chmod 700 /tmp/xdg
 if [ "$BIN" = weston ]; then
@@ -91,9 +92,16 @@ else
   echo "key ctrl alt bs" >&3
 fi
 for i in $(seq 1 100); do kill -0 $CP 2>/dev/null || break; sleep 0.1; done
+if kill -0 $CP 2>/dev/null; then
+  echo "E2E $LABEL quit FAILED, killing"
+  sudo kill -9 "$RP"
+else
+  emit quit ok
+fi
 sudo pkill -9 -x weston
 sudo pkill seatd
 sudo pkill -f uinput.py
 echo "E2E_LOG $LABEL"
-tail -n 60 comp.log
+tail -n 30 comp.log
+sleep 1
 exit 0

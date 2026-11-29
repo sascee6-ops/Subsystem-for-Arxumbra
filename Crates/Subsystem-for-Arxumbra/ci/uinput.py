@@ -62,7 +62,8 @@ def latency(path, count):
                     if len(parts) > 1:
                         records.append((now, parts[1]))
 
-    threading.Thread(target=read, daemon=True).start()
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
     time.sleep(0.5)
     samples = []
     sign = 1
@@ -81,6 +82,8 @@ def latency(path, count):
                 break
             time.sleep(0.0003)
     state["stop"] = True
+    reader.join(2)
+    os.close(fd)
     return samples
 
 
@@ -88,10 +91,7 @@ keyboard = device(b"arxumbra-keyboard", range(1, 249), [])
 mouse = device(b"arxumbra-mouse", [272, 273], [0, 1])
 print("ready", flush=True)
 
-for line in sys.stdin:
-    words = line.split()
-    if not words:
-        continue
+def run(words):
     if words[0] == "key":
         codes = [KEYS[word] for word in words[1:]]
         for code in codes:
@@ -128,4 +128,14 @@ for line in sys.stdin:
             print("latency n=0", flush=True)
     elif words[0] == "sleep":
         time.sleep(float(words[1]))
+
+
+for line in sys.stdin:
+    words = line.split()
+    if not words:
+        continue
+    try:
+        run(words)
+    except Exception as error:
+        print("error", repr(error), flush=True)
     print("done", line.strip(), flush=True)

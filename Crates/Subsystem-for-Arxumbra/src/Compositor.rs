@@ -1809,7 +1809,7 @@ mod tests {
         let n = samples.len();
         let at = |q: f64| samples[((n as f64 - 1.0) * q).round() as usize];
         println!(
-            "BENCH {name} n={n} mean_us={:.1} p50_us={:.1} p95_us={:.1} p99_us={:.1} min_us={:.1} max_us={:.1}{extra}",
+            "\nBENCH {name} n={n} mean_us={:.1} p50_us={:.1} p95_us={:.1} p99_us={:.1} min_us={:.1} max_us={:.1}{extra}",
             samples.iter().sum::<f64>() / n as f64,
             at(0.5),
             at(0.95),

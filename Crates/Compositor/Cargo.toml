@@ -4,5 +4,6 @@ version = "0.0.0-s2"
 edition = "2024"
 
 [dependencies]
-bitflags = "2.2.1"
-smithay = { git = "https://github.com/Smithay/smithay", rev = "46643d204d61eef18bfb17faa814559af70504ed", default-features = false, features = ["backend_winit", "backend_drm", "backend_gbm", "backend_libinput", "backend_udev", "backend_session_libseat", "wayland_frontend", "desktop"] }
+Subsystem-for-Arxumbra = { path = "../Subsystem-for-Arxumbra" }
+ash = { version = "0.38.0", default-features = false, features = ["loaded", "std"] }
+smithay = { git = "https://github.com/Smithay/smithay", rev = "46643d204d61eef18bfb17faa814559af70504ed", default-features = false, features = ["backend_drm", "backend_libinput", "backend_udev", "backend_session_libseat", "wayland_frontend", "desktop"] }

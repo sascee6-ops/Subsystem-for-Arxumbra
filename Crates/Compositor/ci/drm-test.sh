@@ -37,11 +37,19 @@ sleep 1
 
 sudo mkdir -p /tmp/xdg
 sudo chmod 700 /tmp/xdg
-sudo env XDG_RUNTIME_DIR=/tmp/xdg LIBSEAT_BACKEND=seatd COMPOSITOR_DRM_DEVICE=$CARD RUST_BACKTRACE=1 "$BIN" --drm > comp.log 2>&1 &
+sudo env XDG_RUNTIME_DIR=/tmp/xdg LIBSEAT_BACKEND=seatd COMPOSITOR_DRM_DEVICE=$CARD RUST_BACKTRACE=1 "$BIN" > comp.log 2>&1 &
 CP=$!
 sleep 6
 check kill -0 $CP
 check sudo test -S /tmp/xdg/wayland-1
+
+shot() {
+  sudo python3 "$HERE/screenshot.py" "$CARD" "$1.png" >> shots.txt 2> "$1.err"
+  cat "$1.err"
+}
+shot idle
+check grep -Eq "dominant \(5[4-8], 5[4-8], 5[4-8]\)" idle.err
+check grep -q "^size " idle.err
 
 echo auto | sudo tee $D/control > /dev/null
 snap() {
@@ -71,7 +79,18 @@ check test -n "$B"
 check test "$A" != "$B"
 check test "$C" -ge 3
 check pgrep -x weston-simple-s
+echo "move -5 -5 100" >&3
+sleep 2
+shot client
+check grep -Eq "distinct [0-9]{2,}" client.err
+check pgrep -x weston-simple-s
 
+if [ -n "${TELEMETRY:-}" ]; then
+  echo "=== telemetry"
+  RP=$(pgrep -n -f "^$BIN")
+  ps -o pid,rss,vsz,pcpu,time,nlwp -p "$RP"
+  sudo grep -E "VmHWM|VmRSS|Threads" /proc/$RP/status
+fi
 echo "key ctrl alt bs" >&3
 for i in $(seq 1 60); do kill -0 $CP 2>/dev/null || break; sleep 0.1; done
 check bash -c "! kill -0 $CP 2>/dev/null"
@@ -82,6 +101,7 @@ check test "$RC" -eq 0
 sudo pkill weston-simple-s
 sudo pkill seatd
 sudo pkill -f uinput.py
+echo "=== screenshots"; cat shots.txt
 echo "=== compositor log"; cat comp.log
 echo "=== client log"; head -20 client.log
 echo "=== seatd log"; tail -30 seatd.log

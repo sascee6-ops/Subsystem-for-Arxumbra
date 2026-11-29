@@ -42,7 +42,7 @@ do_pgo() {
 do_bolt() {
   [ -x "$BOLT/llvm-bolt" ] || { echo "PGO llvm-bolt missing at $BOLT"; ls /usr/lib/llvm-*/bin/llvm-bolt; return 1; }
   rm -f "$OUT/$2".fdata*
-  "$BOLT/llvm-bolt" "$1" -instrument -instrumentation-file="$OUT/$2.fdata" -instrumentation-file-append-pid -instrumentation-sleep-time=5 -instrumentation-no-counters-clear -o "$OUT/$2.inst" 2>&1 | tail -n 5
+  "$BOLT/llvm-bolt" "$1" -instrument -instrumentation-file="$OUT/$2.fdata" -instrumentation-file-append-pid -o "$OUT/$2.inst" 2>&1 | tail -n 5
   [ -x "$OUT/$2.inst" ] || return 1
   train "$OUT/$2.inst"
   ls "$OUT/$2".fdata.* > /dev/null 2>&1 || { echo "PGO no bolt profile written"; return 1; }

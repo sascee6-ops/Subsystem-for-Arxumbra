@@ -21,6 +21,7 @@ jobs:
         cargo +nightly update --config 'net.retry=10'
         grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
         bash Crates/Subsystem-for-Arxumbra/ci/pgo.sh pgo pgobolt 2>&1 | tee pgo.out
+        ls -l pgo-out; tail -n 12 pgo-out/*.train.log || true
         F=pgo-out/pgobolt; [ -x $F ] || F=pgo-out/pgo; test -x $F; echo "final binary: $F"; ls -l $F
         cargo +nightly check --no-default-features --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
         cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
@@ -51,6 +52,7 @@ jobs:
         cargo +nightly update --config 'net.retry=10'
         grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
         bash Crates/Subsystem-for-Arxumbra/ci/pgo.sh pgo pgobolt 2>&1 | tee pgo.out
+        ls -l pgo-out; tail -n 12 pgo-out/*.train.log || true
         F=pgo-out/pgobolt; [ -x $F ] || F=pgo-out/pgo; test -x $F; echo "final binary: $F"; ls -l $F
         cargo +nightly check --no-default-features --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
         cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'

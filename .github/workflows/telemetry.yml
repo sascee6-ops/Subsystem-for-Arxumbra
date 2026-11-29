@@ -41,15 +41,24 @@ jobs:
         [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgo pgo 2>&1 | tee e2e-pgo.out
         [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/bolt bolt 2>&1 | tee e2e-bolt.out
         [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgobolt pgobolt 2>&1 | tee e2e-pgobolt.out
-        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgobolt pgobolt_r2 2>&1 | tee e2e-pgobolt_r2.out
-        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/bolt bolt_r2 2>&1 | tee e2e-bolt_r2.out
-        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgo pgo_r2 2>&1 | tee e2e-pgo_r2.out
-        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/plain plain_r2 2>&1 | tee e2e-plain_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r1 2>&1 | tee cpu-plain_r1.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r1 2>&1 | tee cpu-pgo_r1.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r1 2>&1 | tee cpu-bolt_r1.out
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r1 2>&1 | tee cpu-pgobolt_r1.out
+        if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh ../baseline/target/release/subsystem-for-arxumbra base_r1 2>&1 | tee cpu-base_r1.out; fi
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r2 2>&1 | tee cpu-pgobolt_r2.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r2 2>&1 | tee cpu-bolt_r2.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r2 2>&1 | tee cpu-pgo_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r2 2>&1 | tee cpu-plain_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r3 2>&1 | tee cpu-plain_r3.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r3 2>&1 | tee cpu-pgo_r3.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r3 2>&1 | tee cpu-bolt_r3.out
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r3 2>&1 | tee cpu-pgobolt_r3.out
         if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/bench.sh ../baseline/target/release/subsystem-for-arxumbra base 2>&1 | tee e2e-base.out; fi
         bash Crates/Subsystem-for-Arxumbra/ci/bench.sh weston weston 2>&1 | tee e2e-weston.out || true
         echo '=== RESULTS'
         uname -m; nproc; grep -m1 'model name' /proc/cpuinfo || true; free -m | head -n 2
-        grep -hE '^(BENCH|E2E|PGO|TRAIN)' build.out pgo.out bench.out start-*.out e2e-*.out || true
+        grep -hE '^(BENCH|E2E|PGO|TRAIN)' build.out pgo.out bench.out start-*.out cpu-*.out e2e-*.out || true
         sed -n '/^E2E_STRACE/,/^E2E_LOG/p' e2e-plain.out e2e-pgobolt.out e2e-base.out e2e-weston.out | grep -v '^E2E_LOG' || true
         echo '=== BOLT/PGO LOGS'
         tail -n 30 pgo-out/*.bolt.log || true
@@ -92,15 +101,24 @@ jobs:
         [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgo pgo 2>&1 | tee e2e-pgo.out
         [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/bolt bolt 2>&1 | tee e2e-bolt.out
         [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgobolt pgobolt 2>&1 | tee e2e-pgobolt.out
-        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgobolt pgobolt_r2 2>&1 | tee e2e-pgobolt_r2.out
-        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/bolt bolt_r2 2>&1 | tee e2e-bolt_r2.out
-        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/pgo pgo_r2 2>&1 | tee e2e-pgo_r2.out
-        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/bench.sh pgo-out/plain plain_r2 2>&1 | tee e2e-plain_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r1 2>&1 | tee cpu-plain_r1.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r1 2>&1 | tee cpu-pgo_r1.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r1 2>&1 | tee cpu-bolt_r1.out
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r1 2>&1 | tee cpu-pgobolt_r1.out
+        if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh ../baseline/target/release/subsystem-for-arxumbra base_r1 2>&1 | tee cpu-base_r1.out; fi
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r2 2>&1 | tee cpu-pgobolt_r2.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r2 2>&1 | tee cpu-bolt_r2.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r2 2>&1 | tee cpu-pgo_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r2 2>&1 | tee cpu-plain_r2.out
+        [ -x pgo-out/plain ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/plain plain_r3 2>&1 | tee cpu-plain_r3.out
+        [ -x pgo-out/pgo ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgo pgo_r3 2>&1 | tee cpu-pgo_r3.out
+        [ -x pgo-out/bolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/bolt bolt_r3 2>&1 | tee cpu-bolt_r3.out
+        [ -x pgo-out/pgobolt ] && bash Crates/Subsystem-for-Arxumbra/ci/cpu.sh pgo-out/pgobolt pgobolt_r3 2>&1 | tee cpu-pgobolt_r3.out
         if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/bench.sh ../baseline/target/release/subsystem-for-arxumbra base 2>&1 | tee e2e-base.out; fi
         bash Crates/Subsystem-for-Arxumbra/ci/bench.sh weston weston 2>&1 | tee e2e-weston.out || true
         echo '=== RESULTS'
         uname -m; nproc; grep -m1 'model name' /proc/cpuinfo || true; free -m | head -n 2
-        grep -hE '^(BENCH|E2E|PGO|TRAIN)' build.out pgo.out bench.out start-*.out e2e-*.out || true
+        grep -hE '^(BENCH|E2E|PGO|TRAIN)' build.out pgo.out bench.out start-*.out cpu-*.out e2e-*.out || true
         sed -n '/^E2E_STRACE/,/^E2E_LOG/p' e2e-plain.out e2e-pgobolt.out e2e-base.out e2e-weston.out | grep -v '^E2E_LOG' || true
         echo '=== BOLT/PGO LOGS'
         tail -n 30 pgo-out/*.bolt.log || true

@@ -24,6 +24,20 @@ def cpu(pid, seconds):
     print("cpu_ms=%.0f main_cpu_ms=%.0f wall_ms=%.0f cpu_pct=%.1f rss_kb=%d hwm_kb=%d threads=%d" % (used, main_used, wall, 100.0 * used / wall, status(pid, "VmRSS"), status(pid, "VmHWM"), status(pid, "Threads")))
 
 
+def schedstat(pid):
+    return int(open(f"/proc/{pid}/task/{pid}/schedstat").read().split()[0])
+
+
+def loop(pid, seconds):
+    hz = os.sysconf("SC_CLK_TCK")
+    start_total, start_main, start = ticks(pid), schedstat(pid), time.monotonic()
+    time.sleep(seconds)
+    main_us = (schedstat(pid) - start_main) / 1000.0
+    total_ms = (ticks(pid) - start_total) * 1000.0 / hz
+    wall = (time.monotonic() - start) * 1000.0
+    print("main_us=%.0f total_ms=%.0f wall_ms=%.0f main_us_per_frame=%.1f" % (main_us, total_ms, wall, main_us / (wall * 0.06)))
+
+
 def crc(path, seconds):
     fd = os.open(path, os.O_RDONLY)
     end = time.monotonic() + seconds
@@ -51,4 +65,4 @@ def seen(path):
     print(time.time_ns())
 
 
-{"seen": lambda: seen(sys.argv[2]), "cpu": lambda: cpu(int(sys.argv[2]), float(sys.argv[3])), "crc": lambda: crc(sys.argv[2], float(sys.argv[3])), "socket": lambda: socket(int(sys.argv[2]), sys.argv[3])}[sys.argv[1]]()
+{"loop": lambda: loop(int(sys.argv[2]), float(sys.argv[3])), "seen": lambda: seen(sys.argv[2]), "cpu": lambda: cpu(int(sys.argv[2]), float(sys.argv[3])), "crc": lambda: crc(sys.argv[2], float(sys.argv[3])), "socket": lambda: socket(int(sys.argv[2]), sys.argv[3])}[sys.argv[1]]()

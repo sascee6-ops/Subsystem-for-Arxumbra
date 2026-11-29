@@ -3,5 +3,11 @@ name = "Subsystem-for-Arxumbra"
 version = "0.0.0-s2"
 edition = "2024"
 
+[features]
+default = []
+Compositor = ["dep:ash", "dep:smithay"]
+
 [dependencies]
-mimalloc = { git = "https://github.com/purpleprotocol/mimalloc_rust", rev = "a35cc759c071fd7bd586685048367839002b95dd", default-features = false }
+mimalloc = { git = "https://github.com/purpleprotocol/mimalloc_rust", default-features = false }
+ash = { git = "https://github.com/ash-rs/ash", default-features = false, features = ["loaded", "std"], optional = true }
+smithay = { git = "https://github.com/Smithay/smithay", default-features = false, features = ["backend_drm", "backend_libinput", "backend_udev", "backend_session_libseat", "wayland_frontend", "desktop"], optional = true }

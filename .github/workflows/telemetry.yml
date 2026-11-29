@@ -6,38 +6,74 @@ jobs:
   x86_64-Linux-Compositor:
     name: x86_64-Linux-Subsystem-for-Arxumbra-Compositor-Telemetry-v0.0.0.0.0.0-s2
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
     - shell: bash
       run: |
         git init -q .
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
-        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools python3 && exit 0; sleep 3; done; exit 1)
-        RUSTUP_MAX_RETRIES=10 rustup toolchain install stable --profile minimal --no-self-update
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools strace python3 && exit 0; sleep 3; done; exit 1)
+        RUSTUP_MAX_RETRIES=10 rustup toolchain install nightly --profile minimal --no-self-update
+        rustc +nightly -Vv
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
+        cargo +nightly update --config 'net.retry=10'
+        grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
         S=$(date +%s)
-        cargo +stable build --release --locked --bin subsystem-for-arxumbra --config 'net.retry=10' --config 'profile.release.debug=false'
-        echo "build seconds: $(( $(date +%s) - S ))"
-        ls -l target/release/subsystem-for-arxumbra
-        cargo +stable test --release --locked -p Compositor --lib --config 'net.retry=10' --config 'profile.release.debug=false'
-        TELEMETRY=1 bash Crates/Compositor/ci/drm-test.sh target/release/subsystem-for-arxumbra
+        cargo +nightly build --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
+        echo "E2E build new build_seconds=$(( $(date +%s) - S )) binary_bytes=$(stat -c %s target/release/subsystem-for-arxumbra)" | tee -a build.out
+        for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} 8074f647fc12a4272a3dcf1b63ea6449aac6a8f3 && break; sleep 3; done
+        mkdir ../baseline
+        git archive FETCH_HEAD | tar -x -C ../baseline
+        S=$(date +%s)
+        if (cd ../baseline && CARGO_TARGET_DIR=$PWD/target cargo +nightly build --locked --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'); then
+          echo "E2E build base build_seconds=$(( $(date +%s) - S )) binary_bytes=$(stat -c %s ../baseline/target/release/subsystem-for-arxumbra)" | tee -a build.out
+        else
+          echo "E2E build base FAILED" | tee -a build.out
+        fi
+        cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
+        cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true' -- --ignored --nocapture --test-threads=1 bench_ 2>&1 | tee bench.out
+        bash Crates/Subsystem-for-Arxumbra/ci/bench.sh target/release/subsystem-for-arxumbra new 2>&1 | tee e2e-new.out
+        if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/bench.sh ../baseline/target/release/subsystem-for-arxumbra base 2>&1 | tee e2e-base.out; fi
+        bash Crates/Subsystem-for-Arxumbra/ci/bench.sh weston weston 2>&1 | tee e2e-weston.out || true
+        echo '=== RESULTS'
+        uname -m; nproc; grep -m1 'model name' /proc/cpuinfo || true; free -m | head -n 2
+        grep -hE '^(BENCH|E2E)' build.out bench.out e2e-new.out e2e-base.out e2e-weston.out || true
+        sed -n '/^E2E_STRACE/,/^E2E_LOG/p' e2e-new.out e2e-base.out e2e-weston.out | grep -v '^E2E_LOG' || true
   AArch64-Linux-Compositor:
     name: AArch64-Linux-Subsystem-for-Arxumbra-Compositor-Telemetry-v0.0.0.0.0.0-s2
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
     - shell: bash
       run: |
         git init -q .
         for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} ${{ github.sha }} && break; sleep 3; done
         git checkout -q FETCH_HEAD
-        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools python3 && exit 0; sleep 3; done; exit 1)
-        RUSTUP_MAX_RETRIES=10 rustup toolchain install stable --profile minimal --no-self-update
+        (export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a; for i in 1 2 3; do timeout 120 sudo -E apt-get update -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 && timeout 420 sudo -E apt-get install -y -qq -o Acquire::Retries=3 -o Acquire::http::Timeout=20 --no-install-recommends libinput-dev libseat-dev libdrm-dev libudev-dev libxkbcommon-dev pkg-config seatd weston mesa-vulkan-drivers libvulkan1 vulkan-tools strace python3 && exit 0; sleep 3; done; exit 1)
+        RUSTUP_MAX_RETRIES=10 rustup toolchain install nightly --profile minimal --no-self-update
+        rustc +nightly -Vv
         vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|apiVersion' || true
+        cargo +nightly update --config 'net.retry=10'
+        grep -E -A2 '^name = "(smithay|ash|calloop|input|udev|mimalloc|drm|wayland-server|libseat)"$' Cargo.lock | grep -E '^(name|version|source)' | paste - - - | cut -c1-170
         S=$(date +%s)
-        cargo +stable build --release --locked --bin subsystem-for-arxumbra --config 'net.retry=10' --config 'profile.release.debug=false'
-        echo "build seconds: $(( $(date +%s) - S ))"
-        ls -l target/release/subsystem-for-arxumbra
-        cargo +stable test --release --locked -p Compositor --lib --config 'net.retry=10' --config 'profile.release.debug=false'
-        TELEMETRY=1 bash Crates/Compositor/ci/drm-test.sh target/release/subsystem-for-arxumbra
+        cargo +nightly build --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
+        echo "E2E build new build_seconds=$(( $(date +%s) - S )) binary_bytes=$(stat -c %s target/release/subsystem-for-arxumbra)" | tee -a build.out
+        for i in 1 2 3 4 5; do git fetch -q --depth 1 https://github.com/${{ github.repository }} 8074f647fc12a4272a3dcf1b63ea6449aac6a8f3 && break; sleep 3; done
+        mkdir ../baseline
+        git archive FETCH_HEAD | tar -x -C ../baseline
+        S=$(date +%s)
+        if (cd ../baseline && CARGO_TARGET_DIR=$PWD/target cargo +nightly build --locked --bin subsystem-for-arxumbra --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'); then
+          echo "E2E build base build_seconds=$(( $(date +%s) - S )) binary_bytes=$(stat -c %s ../baseline/target/release/subsystem-for-arxumbra)" | tee -a build.out
+        else
+          echo "E2E build base FAILED" | tee -a build.out
+        fi
+        cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true'
+        cargo +nightly test -p Subsystem-for-Arxumbra --features Compositor --lib --config 'net.retry=10' --release --config 'profile.release.debug=false' --config 'profile.release.opt-level=3' --config 'profile.release.lto="fat"' --config 'profile.release.codegen-units=1' --config 'profile.release.panic="abort"' --config 'profile.release.strip=true' -- --ignored --nocapture --test-threads=1 bench_ 2>&1 | tee bench.out
+        bash Crates/Subsystem-for-Arxumbra/ci/bench.sh target/release/subsystem-for-arxumbra new 2>&1 | tee e2e-new.out
+        if [ -x ../baseline/target/release/subsystem-for-arxumbra ]; then bash Crates/Subsystem-for-Arxumbra/ci/bench.sh ../baseline/target/release/subsystem-for-arxumbra base 2>&1 | tee e2e-base.out; fi
+        bash Crates/Subsystem-for-Arxumbra/ci/bench.sh weston weston 2>&1 | tee e2e-weston.out || true
+        echo '=== RESULTS'
+        uname -m; nproc; grep -m1 'model name' /proc/cpuinfo || true; free -m | head -n 2
+        grep -hE '^(BENCH|E2E)' build.out bench.out e2e-new.out e2e-base.out e2e-weston.out || true
+        sed -n '/^E2E_STRACE/,/^E2E_LOG/p' e2e-new.out e2e-base.out e2e-weston.out | grep -v '^E2E_LOG' || true

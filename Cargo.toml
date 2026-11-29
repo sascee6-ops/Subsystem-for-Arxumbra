@@ -4,13 +4,21 @@ version = "0.0.0-s2"
 edition = "2024"
 
 [workspace]
-members = ["kernel", "Crates/Subsystem-for-Arxumbra", "Crates/Compositor"]
+members = ["kernel", "Crates/Subsystem-for-Arxumbra"]
 resolver = "3"
 
 [[bin]]
 name = "subsystem-for-arxumbra"
 path = "src/main.rs"
 
+[features]
+default = ["Compositor"]
+Compositor = ["Subsystem-for-Arxumbra/Compositor"]
+
 [dependencies]
-Subsystem-for-Arxumbra = { path = "Crates/Subsystem-for-Arxumbra" }
-Compositor = { path = "Crates/Compositor" }
+Subsystem-for-Arxumbra = { path = "Crates/Subsystem-for-Arxumbra", default-features = false }
+
+[patch.crates-io]
+calloop = { git = "https://github.com/Smithay/calloop" }
+input = { git = "https://github.com/Smithay/input.rs" }
+udev = { git = "https://github.com/Smithay/udev-rs" }

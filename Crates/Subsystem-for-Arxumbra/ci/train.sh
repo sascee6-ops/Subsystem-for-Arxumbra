@@ -56,6 +56,7 @@ core() {
   client weston-simple-shm
   client weston-simple-shm
   sleep 3
+  echo "TRAIN core alive clients=$(pgrep -c -f '^weston-')"
   send "wiggle 3 60"
   send "move 6 -4 50"
   send "click left"
@@ -75,9 +76,10 @@ core() {
 
 extra() {
   for c in weston-smoke weston-flower weston-clickdot weston-simple-damage weston-resizor weston-stacking weston-subsurfaces weston-scaler weston-presentation-shm; do
-    command -v $c > /dev/null && client $c
+    if command -v $c > /dev/null; then client $c; echo "TRAIN extra client $c started"; else echo "TRAIN extra client $c missing"; fi
   done
   sleep 3
+  echo "TRAIN extra alive clients=$(pgrep -c -f '^weston-')"
   send "move 7 4 60"
   send "click left"
   send "wiggle 3 60"

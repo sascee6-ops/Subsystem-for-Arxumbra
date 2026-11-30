@@ -370,8 +370,8 @@ jobs:
             for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
               convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
             done
-            convert -size 640x400 plasma:fractal "$HOME/Pictures/grid.png"
-            convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' "$HOME/Pictures/img_01.png"
+            convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
+            convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
             convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
             for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
               seq 1 200 > "$HOME/$f"

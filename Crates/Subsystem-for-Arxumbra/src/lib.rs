@@ -1942,18 +1942,19 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                             )
                                                                             .ok()
                                                                         })
-                                                                        .filter_map(|image| image.try_into_dynamic().ok())
-                                                                        .map(|image| image.to_rgba8())
-                                                                        .map(|image| {
-                                                                            (
-                                                                                image.width() as usize,
-                                                                                image.height() as usize,
-                                                                                image
-                                                                                    .into_raw()
-                                                                                    .chunks_exact(4)
-                                                                                    .map(|p| u32::from_le_bytes([p[0], p[1], p[2], p[3]]))
-                                                                                    .collect::<Vec<u32>>(),
-                                                                            )
+                                                                        .filter_map(|image| {
+                                                                            Some((image.width() as usize, image.height() as usize))
+                                                                                .zip(image.data.as_ref())
+                                                                                .filter(|((iw, ih), d)| iw * ih > 0 && (d.len() == iw * ih * 4 || d.len() == iw * ih * 8))
+                                                                                .map(|((iw, ih), d)| {
+                                                                                    (
+                                                                                        iw,
+                                                                                        ih,
+                                                                                        d.chunks_exact(d.len() / (iw * ih))
+                                                                                            .map(|p| u32::from_le_bytes(if p.len() == 8 { [p[1], p[3], p[5], p[7]] } else { [p[0], p[1], p[2], p[3]] }))
+                                                                                            .collect::<Vec<u32>>(),
+                                                                                    )
+                                                                                })
                                                                         })
                                                                         .collect::<Vec<_>>()]
                                                                     {

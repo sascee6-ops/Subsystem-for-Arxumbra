@@ -470,6 +470,7 @@ pub fn Entry_point() {
                     u8,
                     u64,
                     [String; 2],
+                    Vec<Vec<u8>>,
                 )>,
                 usize,
                 Vec<(usize, Vec<u8>)>,
@@ -600,14 +601,24 @@ pub fn Entry_point() {
                                             .get(format!("{}prompt", &key.value()[..27]).as_str())
                                             .unwrap()
                                             .map_or(String::from("> "), |text| String::from_utf8_lossy(text.value()).into_owned()),
+                                        std::iter::once((format!("{}img/", &key.value()[..27]), format!("{}img/\u{10ffff}", &key.value()[..27])))
+                                            .flat_map(|(from, to)| {
+                                                table
+                                                    .range(from.as_str()..=to.as_str())
+                                                    .unwrap()
+                                                    .flatten()
+                                                    .map(|(_, image)| image.value().to_vec())
+                                                    .collect::<Vec<_>>()
+                                            })
+                                            .collect::<Vec<_>>(),
                                     )
                                 })
                                 .collect::<Vec<_>>()
                         })
                         .enumerate()
-                        .map(|(row, (name, png, kind, dim, id, line, prompt))| {
+                        .map(|(row, (name, png, kind, dim, id, line, prompt, images))| {
                             st.2.extend(png.map(|bytes| (row, bytes)));
-                            (name, None, kind, dim, id, [line, prompt])
+                            (name, None, kind, dim, id, [line, prompt], images)
                         })
                         .collect();
                     commands.spawn_batch((0..272).map(|_| {
@@ -1170,23 +1181,8 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                     } else {
                                                       for kinds in [["Operating System", "Command Line Interface", "Graphical User Interface 2D", "Graphical User Interface 3D"]] {
                                                         spr(cs(side + 55.0, 56.0, 26.0, 26.0), 6.0, gr(0.93, a), if *view == 2 { 8 } else { 17 });
-                                                        for tag in [if *view == 2 {
-                                                            format!("{} projects", store.len())
-                                                        } else {
-                                                            store.get(*ed).map_or(String::new(), |pr| kinds[if pr.2 < 3 { pr.2 as usize - 1 } else { 1 + pr.3 as usize }].to_string())
-                                                        }] {
+                                                        for tag in [format!("{} projects", store.len())].into_iter().filter(|_| *view == 2) {
                                                             txt(w - 44.0 - 7.8 * tag.len() as f32, 56.0, 0, tag.as_str(), 13.0, 6.5, gr(0.42, a));
-                                                            for pr in store.get(*ed).into_iter().filter(|_| *view == 3) {
-                                                                for (index, scale, tint) in [match pr.1 {
-                                                                    Some((index, size)) => (index, size, 1.0),
-                                                                    None => (if pr.2 < 3 { 11 + pr.2 as usize } else { 14 + pr.3 as usize }, bevy::math::Vec2::ONE, 0.93),
-                                                                }] {
-                                                                    for nx in [w - 68.0 - 7.8 * tag.len() as f32 - 9.0 * pr.0.chars().count() as f32] {
-                                                                        spr(cs(nx - 18.0, 56.0, scale.x * 18.0, scale.y * 18.0), 6.0, gr(tint, a), index);
-                                                                        txt(nx, 56.0, 0, pr.0.as_str(), 15.0, 6.5, gr(0.93, a));
-                                                                    }
-                                                                }
-                                                            }
                                                         }
                                                         txt(
                                                             side + 82.0,
@@ -1259,6 +1255,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                 for (i, (glyph, title, count)) in [
                                                     (19, "Bootstrapped", 0b1110),
                                                     (14, "Graphical User Interface", 0b1010),
+                                                    (31, "Image", 0b1000),
                                                     (13, "Command Line Interface", 0b0110),
              (25, "Startup Line", 0b0100),
              (26, "Input", 0b0100),
@@ -1267,7 +1264,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                 .into_iter()
                                                 .filter(|(_, _, shown)| shown >> store.get(*ed).map_or(0, |pr| pr.2) & 1 == 1)
                                                 .enumerate()
-                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) != 3) as usize + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize)))
+                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) != 3) as usize + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize + (store.get(*ed).map_or(0, |pr| pr.2) == 3) as usize)))
                                                 {
                                                     for r in [rc(
                                                         cv.min.x + 40.0 + 28.0 * i as f32,
@@ -1292,7 +1289,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                             spr(tile, 8.15, gr(0.26, fades[0]), 1);
                                                             spr(cs(tile.center().x, tile.center().y, 18.0, 18.0), 8.2, gr(0.93, fades[0]), glyph);
                                                         }
-                                                        if glyph > 24 {
+                                                        if glyph == 25 || glyph == 26 {
                      for (id, caption, hint, text) in store
                          .get(*ed)
                          .map(|pr| {
@@ -1304,7 +1301,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                          })
                          .into_iter()
                      {
-                         bt.push((r, id, (*edit as usize == id) as u8 as f32, 8.02, true, fades[0]));
+                         bt.push((r, id, (*edit as usize == id) as u8 as f32, 8.02, !*picker, fades[0]));
                          spr(r, 8.06, gr(0.6, fades[0] * anim[id][3]), 1);
                          txt(r.min.x + 54.0, r.min.y + 17.0, 0, caption, 10.0, 8.3, gr(0.42, fades[0]));
                          txt(
@@ -1330,75 +1327,26 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                              );
                          }
                      }
+                 } else if glyph == 31 {
+                     for (count, minus) in [(
+                         store.get(*ed).map_or(0, |pr| pr.6.len()),
+                         rc(r.max.x - 42.0, r.min.y + 10.0, r.max.x - 10.0, r.min.y + 42.0),
+                     )] {
+                         for (id, rect) in [(39, minus)].into_iter().filter(|_| count > 0) {
+                             bt.push((rect, id, 0.0, 8.2, !*picker, fades[0]));
+                             spr(rect, 8.1, gr(0.157, fades[0]), 0);
+                             spr(rect, 8.15, gr(0.26, fades[0]), 1);
+                             spr(cs(rect.center().x, rect.center().y, 10.0, 2.0), 8.3, gr(0.93, fades[0]), 2);
+                         }
+                         bt.push((r, 38, 0.0, 8.02, !*picker, fades[0]));
+                         txt(r.min.x + 54.0, r.min.y + 17.0, 0, "IMAGES", 10.0, 8.3, gr(0.42, fades[0]));
+                         for text in [if count == 0 { String::from("Click to add a PNG") } else { format!("{count} added - add more") }] {
+                             txt(r.min.x + 54.0, r.min.y + 35.0, 0, text.as_str(), 14.0, 8.3, gr(if count == 0 { 0.34 } else { 0.93 }, fades[0]));
+                         }
+                     }
                  } else {
                      txt(r.min.x + 54.0, r.center().y, 0, title, 15.0, 8.3, gr(0.93, fades[0]));
                  }
-                                                    }
-                                                }
-                                                for (pr, pw) in store
-                                                    .get(*ed)
-                                                    .into_iter()
-                                                    .map(|pr| (pr, (cv.max.x - cv.min.x - 560.0).min(760.0).min((cv.height() - 90.0) * w / h)))
-                                                    .filter(|(_, pw)| *pw >= 320.0)
-                                                {
-                                                    for (pv, s) in [(
-                                                        rc(cv.min.x + 520.0, cv.min.y + 40.0, cv.min.x + 520.0 + pw, cv.min.y + 40.0 + pw * h / w),
-                                                        pw / w,
-                                                    )] {
-                                                        txt(pv.min.x, cv.min.y + 24.0, 0, "PREVIEW", 10.0, 8.3, gr(0.42, fades[0]));
-                                                        for size in [format!("{} x {}", w as u32, h as u32)] {
-                                                            txt(pv.max.x - 6.0 * size.len() as f32, cv.min.y + 24.0, 0, size.as_str(), 10.0, 8.3, gr(0.42, fades[0]));
-                                                        }
-                                                        spr(pv.inflate(3.0), 7.9, gr(1.0, 0.01 * fades[0]), 0);
-                                                        spr(pv, 8.0, gr(if pr.2 == 2 { 0.039 } else { 1.0 }, fades[0]), 2);
-                                                        for edge in [
-                                                            rc(pv.min.x - 1.0, pv.min.y - 1.0, pv.max.x + 1.0, pv.min.y),
-                                                            rc(pv.min.x - 1.0, pv.max.y, pv.max.x + 1.0, pv.max.y + 1.0),
-                                                            rc(pv.min.x - 1.0, pv.min.y, pv.min.x, pv.max.y),
-                                                            rc(pv.max.x, pv.min.y, pv.max.x + 1.0, pv.max.y),
-                                                        ] {
-                                                            spr(edge, 8.4, gr(0.26, fades[0]), 2);
-                                                        }
-                                                        if pr.2 == 2 {
-                                                            txt(pv.min.x + 24.0 * s, pv.min.y + 39.0 * s, 0, pr.5[0].as_str(), 30.0 * s, 8.3, gr(0.9, fades[0]));
-                                                            txt(
-                                                                pv.min.x + 24.0 * s,
-                                                                pv.min.y + (39.0 + 30.0 * !pr.5[0].is_empty() as u8 as f32) * s,
-                                                                0,
-                                                                pr.5[1].as_str(),
-                                                                30.0 * s,
-                                                                8.3,
-                                                                gr(0.9, fades[0]),
-                                                            );
-                                                            spr(
-                                                                rc(
-                                                                    pv.min.x + (24.0 + 18.0 * pr.5[1].len() as f32) * s,
-                                                                    pv.min.y + (24.0 + 30.0 * !pr.5[0].is_empty() as u8 as f32) * s,
-                                                                    pv.min.x + (39.0 + 18.0 * pr.5[1].len() as f32) * s,
-                                                                    pv.min.y + (51.0 + 30.0 * !pr.5[0].is_empty() as u8 as f32) * s,
-                                                                ),
-                                                                8.2,
-                                                                gr(0.9, fades[0]),
-                                                                2,
-                                                            );
-                                                        } else {
-                                                            for (x, y) in (0..16_usize)
-                                                                .flat_map(|x| (0..(pv.height() * 16.0 / pv.width()).ceil() as usize).map(move |y| (x, y)))
-                                                                .filter(|(x, y)| (x + y) % 2 == 1)
-                                                            {
-                                                                spr(
-                                                                    rc(
-                                                                        pv.min.x + x as f32 * pv.width() / 16.0,
-                                                                        pv.min.y + y as f32 * pv.width() / 16.0,
-                                                                        pv.min.x + (x + 1) as f32 * pv.width() / 16.0,
-                                                                        (pv.min.y + (y + 1) as f32 * pv.width() / 16.0).min(pv.max.y),
-                                                                    ),
-                                                                    8.1,
-                                                                    gr(0.902, fades[0]),
-                                                                    2,
-                                                                );
-                                                            }
-                                                        }
                                                     }
                                                 }
                                             }
@@ -1544,7 +1492,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                     spr(prect, 31.0, gr(0.078, a), 0);
                                                     spr(prect, 31.5, gr(0.176, a), 1);
                                                     spr(cs(prect.min.x + 35.0, prect.min.y + 32.0, 26.0, 26.0), 33.0, gr(0.93, a), 20);
-                                                    txt(prect.min.x + 62.0, prect.min.y + 32.0, 0, "Choose PNG icon", 18.0, 33.0, gr(0.93, a));
+                                                    txt(prect.min.x + 62.0, prect.min.y + 32.0, 0, if *view == 3 { "Choose PNG image" } else { "Choose PNG icon" }, 18.0, 33.0, gr(0.93, a));
                                                     spr(rc(prect.min.x + 20.0, prect.min.y + 64.0, prect.max.x - 20.0, prect.min.y + 65.0), 33.0, gr(0.157, a), 2);
                                                     for path in [dir.to_string_lossy()] {
                                                         txt(
@@ -1829,7 +1777,21 @@ Some(i @ 16..=25) if *view == 5 => {
                                         *xscroll = 0;
                                         *xsel = 0;
                                     }
-                                    Some(4) => {
+                                    Some(39) if *view == 3 => {
+                                        store.get_mut(*ed).into_iter().for_each(|pr| {
+                                            pr.6.pop().into_iter().for_each(|_| {
+                                                Some(db.begin_write().unwrap()).into_iter().for_each(|tx| {
+                                                    Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
+                                                        .iter_mut()
+                                                        .for_each(|table| {
+                                                            table.remove(format!("/projects/{:016x}/img/{:04}", pr.4, pr.6.len()).as_str()).unwrap();
+                                                        });
+                                                    tx.commit().unwrap();
+                                                });
+                                            });
+                                        });
+                                    }
+                                    Some(4 | 38) => {
                                         *picker = true;
                                         *dirty = true;
                                         *pscroll = 0;
@@ -1869,7 +1831,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                 tx.commit().unwrap();
                                             });
                                             pending.clear();
-                                            store.push((std::mem::take(name), icon.take(), *kind, *dim, id, [String::new(), String::from("> ")]));
+                                            store.push((std::mem::take(name), icon.take(), *kind, *dim, id, [String::new(), String::from("> ")], Vec::new()));
                                         }
                                         *kind = 0;
                                         *dim = 0;
@@ -1890,7 +1852,27 @@ Some(i @ 16..=25) if *view == 5 => {
                                             }
                                             Some((n, false)) => {
                                                 std::fs::read(dir.join(n)).ok().into_iter().for_each(|bytes| {
-                                                    jobs.push((usize::MAX, bytes));
+                                                    if *view == 3 {
+                                                        store
+                                                            .get_mut(*ed)
+                                                            .filter(|_| bytes.starts_with(&[0x89, b'P', b'N', b'G']))
+                                                            .into_iter()
+                                                            .for_each(|pr| {
+                                                                Some(db.begin_write().unwrap()).into_iter().for_each(|tx| {
+                                                                    Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
+                                                                        .iter_mut()
+                                                                        .for_each(|table| {
+                                                                            table
+                                                                                .insert(format!("/projects/{:016x}/img/{:04}", pr.4, pr.6.len()).as_str(), bytes.as_slice())
+                                                                                .unwrap();
+                                                                        });
+                                                                    tx.commit().unwrap();
+                                                                });
+                                                                pr.6.push(bytes.clone());
+                                                            });
+                                                    } else {
+                                                        jobs.push((usize::MAX, bytes));
+                                                    }
                                                     *picker = false;
                                                 });
                                             }
@@ -1903,8 +1885,8 @@ Some(i @ 16..=25) if *view == 5 => {
                                                 *view = 3;
                                             } else {
                                                 *view = 4;
-                                                for (width, height, cli) in [(w as usize, h as usize, store[project].2 == 2)] {
-                                                    for (pixels, generation, on, (tx, rx), texts) in [(
+                                                for (width, height, cli, gui) in [(w as usize, h as usize, store[project].2 == 2, store[project].2 == 3)] {
+                                                    for (pixels, generation, on, (tx, rx), texts, pngs) in [(
                                                         (0..width * height)
                                                             .map(|_| std::sync::atomic::AtomicU32::new(0))
                                                             .collect::<std::sync::Arc<[std::sync::atomic::AtomicU32]>>(),
@@ -1912,6 +1894,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                         std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
                                                         std::sync::mpsc::channel::<u8>(),
                                                         store[project].5.clone(),
+                                                        store[project].6.clone(),
                                                     )] {
                                                         icons[40] = images.add(bevy::image::Image::new(
                                                             bevy::render::render_resource::Extent3d {
@@ -1945,6 +1928,55 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                         texts[0].as_bytes(),
                                                                         texts[1].as_bytes(),
                                                                     );
+                                                                } else if gui {
+                                                                    for decoded in [pngs
+                                                                        .iter()
+                                                                        .filter_map(|bytes| {
+                                                                            bevy::image::Image::from_buffer(
+                                                                                bytes,
+                                                                                bevy::image::ImageType::Extension("png"),
+                                                                                bevy::image::CompressedImageFormats::NONE,
+                                                                                true,
+                                                                                bevy::image::ImageSampler::Default,
+                                                                                bevy::asset::RenderAssetUsages::MAIN_WORLD,
+                                                                            )
+                                                                            .ok()
+                                                                        })
+                                                                        .filter_map(|image| {
+                                                                            Some((image.width() as usize, image.height() as usize))
+                                                                                .zip(image.data.as_ref())
+                                                                                .filter(|((iw, ih), d)| iw * ih > 0 && (d.len() == iw * ih * 4 || d.len() == iw * ih * 8))
+                                                                                .map(|((iw, ih), d)| {
+                                                                                    (
+                                                                                        iw,
+                                                                                        ih,
+                                                                                        d.chunks_exact(d.len() / (iw * ih))
+                                                                                            .map(|p| u32::from_le_bytes(if p.len() == 8 { [p[1], p[3], p[5], p[7]] } else { [p[0], p[1], p[2], p[3]] }))
+                                                                                            .collect::<Vec<u32>>(),
+                                                                                    )
+                                                                                })
+                                                                        })
+                                                                        .collect::<Vec<_>>()]
+                                                                    {
+                                                                        for views in [decoded
+                                                                            .iter()
+                                                                            .map(|(iw, ih, data)| (*iw, *ih, data.as_slice()))
+                                                                            .collect::<Vec<_>>()]
+                                                                        {
+                                                                            kernel::gui(
+                                                                                &pixels,
+                                                                                width,
+                                                                                || {
+                                                                                    generation.fetch_add(1, std::sync::atomic::Ordering::Release);
+                                                                                },
+                                                                                || {
+                                                                                    std::thread::park();
+                                                                                    on.load(std::sync::atomic::Ordering::Acquire)
+                                                                                },
+                                                                                &views,
+                                                                            );
+                                                                        }
+                                                                    }
                                                                 } else {
                                                                     kernel::boot(
                                                                         &pixels,

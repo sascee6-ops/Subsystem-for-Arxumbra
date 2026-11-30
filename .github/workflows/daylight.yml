@@ -370,6 +370,9 @@ jobs:
             for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
               convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
             done
+            convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
+            convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
+            convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
             for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
               seq 1 200 > "$HOME/$f"
             done
@@ -478,6 +481,10 @@ jobs:
             hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
             tap 656 158; xdotool mousemove 1500 900; sleep 1.5
             tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
+            tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
+            tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
+            tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
+            tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
             hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -531,6 +538,9 @@ jobs:
               xdotool windowfocus "$WID"
               tap 140 186; xdotool mousemove 900 700; sleep 1
               tap 656 158; xdotool mousemove 1500 900; shot 35-persisted-laboratory 2
+              tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 37-persisted-gui-fullscreen 1
+              hold_esc; xdotool mousemove 900 700; sleep 1.5
+              tap 656 158; xdotool mousemove 1500 900; sleep 1.5
               tap 966 218; xdotool mousemove 1500 900; shot 36-persisted-cli-editor 1.5
               kill -TERM $APID
               wait $APID 2>/dev/null

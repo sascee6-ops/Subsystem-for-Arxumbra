@@ -1,11 +1,6 @@
 #![no_std]
 
-pub fn boot(
-    pixels: &[core::sync::atomic::AtomicU32],
-    width: usize,
-    present: impl Fn(),
-    halt: impl Fn() -> bool,
-) {
+fn checker(pixels: &[core::sync::atomic::AtomicU32], width: usize) {
     pixels.iter().enumerate().for_each(|(index, pixel)| {
         pixel.store(
             if (index % width / 48 + index / width / 48) % 2 == 0 {
@@ -16,6 +11,99 @@ pub fn boot(
             core::sync::atomic::Ordering::Relaxed,
         )
     });
+}
+
+pub fn boot(
+    pixels: &[core::sync::atomic::AtomicU32],
+    width: usize,
+    present: impl Fn(),
+    halt: impl Fn() -> bool,
+) {
+    checker(pixels, width);
+    present();
+    while halt() {}
+}
+
+pub fn gui(
+    pixels: &[core::sync::atomic::AtomicU32],
+    width: usize,
+    present: impl Fn(),
+    halt: impl Fn() -> bool,
+    images: &[(usize, usize, &[u32])],
+) {
+    checker(pixels, width);
+    for (height, count) in [(pixels.len() / width, images.len().max(1))] {
+        for columns in [(1..=count)
+            .find(|columns| columns * columns >= count)
+            .unwrap_or(1)]
+        {
+            for (cell_width, cell_height) in [(width / columns, height / count.div_ceil(columns))] {
+                for (box_width, box_height) in [(cell_width * 9 / 10, cell_height * 9 / 10)] {
+                    images
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, (image_width, image_height, data))| {
+                            *image_width > 0
+                                && *image_height > 0
+                                && data.len() >= image_width * image_height
+                        })
+                        .for_each(|(index, (image_width, image_height, data))| {
+                            for (draw_width, draw_height) in [if *image_width <= box_width
+                                && *image_height <= box_height
+                            {
+                                (*image_width, *image_height)
+                            } else if image_width * box_height >= image_height * box_width {
+                                (box_width, image_height * box_width / image_width)
+                            } else {
+                                (image_width * box_height / image_height, box_height)
+                            }] {
+                                for (left, top, draw_width, draw_height) in [(
+                                    index % columns * cell_width
+                                        + cell_width.saturating_sub(draw_width.max(1)) / 2,
+                                    index / columns * cell_height
+                                        + cell_height.saturating_sub(draw_height.max(1)) / 2,
+                                    draw_width.max(1),
+                                    draw_height.max(1),
+                                )] {
+                                    (0..draw_height).for_each(|row| {
+                                        (0..draw_width).for_each(|column| {
+                                            for source in [data[row * image_height / draw_height
+                                                * image_width
+                                                + column * image_width / draw_width]]
+                                            {
+                                                pixels
+                                                    .get((top + row) * width + left + column)
+                                                    .iter()
+                                                    .for_each(|pixel| {
+                                                        for (alpha, below) in [(
+                                                            source >> 24,
+                                                            pixel.load(
+                                                                core::sync::atomic::Ordering::Relaxed,
+                                                            ),
+                                                        )] {
+                                                            pixel.store(
+                                                                (0..3).fold(0xFF00_0000, |mixed, shift| {
+                                                                    mixed
+                                                                        | ((((source >> (8 * shift) & 255) * alpha
+                                                                            + (below >> (8 * shift) & 255)
+                                                                                * (255 - alpha))
+                                                                            / 255)
+                                                                            << (8 * shift))
+                                                                }),
+                                                                core::sync::atomic::Ordering::Relaxed,
+                                                            )
+                                                        }
+                                                    })
+                                            }
+                                        })
+                                    })
+                                }
+                            }
+                        });
+                }
+            }
+        }
+    }
     present();
     while halt() {}
 }

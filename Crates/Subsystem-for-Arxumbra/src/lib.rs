@@ -1885,8 +1885,8 @@ Some(i @ 16..=25) if *view == 5 => {
                                                 *view = 3;
                                             } else {
                                                 *view = 4;
-                                                for (width, height, cli, gui, pngs) in [(w as usize, h as usize, store[project].2 == 2, store[project].2 == 3, store[project].6.clone())] {
-                                                    for (pixels, generation, on, (tx, rx), texts) in [(
+                                                for (width, height, cli, gui) in [(w as usize, h as usize, store[project].2 == 2, store[project].2 == 3)] {
+                                                    for (pixels, generation, on, (tx, rx), texts, pngs) in [(
                                                         (0..width * height)
                                                             .map(|_| std::sync::atomic::AtomicU32::new(0))
                                                             .collect::<std::sync::Arc<[std::sync::atomic::AtomicU32]>>(),
@@ -1894,6 +1894,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                         std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
                                                         std::sync::mpsc::channel::<u8>(),
                                                         store[project].5.clone(),
+                                                        store[project].6.clone(),
                                                     )] {
                                                         icons[40] = images.add(bevy::image::Image::new(
                                                             bevy::render::render_resource::Extent3d {

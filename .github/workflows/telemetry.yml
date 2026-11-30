@@ -295,10 +295,12 @@ jobs:
         hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-        tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-        tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -755,10 +757,12 @@ jobs:
         hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-        tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-        tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2121,10 +2125,12 @@ jobs:
         hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-        tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-        tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2526,10 +2532,12 @@ jobs:
             hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
             tap 656 158; xdotool mousemove 1500 900; sleep 1.5
             tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-            tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-            tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-            tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-            tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+            tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+            tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+            tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+            tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+            tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+            tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
             hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2830,10 +2838,12 @@ jobs:
         hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-        tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-        tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -3057,10 +3067,12 @@ jobs:
         hold_esc; xdotool mousemove 900 700; shot 21-registry-back 1.5
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
-        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-image-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-image-added 1.2
-        tap 284 294; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-two-images 1.2
-        tap 284 294; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-three-images 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22b-gui-scene-picker 1.2
+        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-scene-set 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 312 366; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 430 366; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
+        tap 312 366; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5

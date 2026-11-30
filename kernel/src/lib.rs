@@ -24,85 +24,113 @@ pub fn boot(
     while halt() {}
 }
 
+fn draw(
+    pixels: &[core::sync::atomic::AtomicU32],
+    width: usize,
+    (image_width, data): (usize, &[u32]),
+    (left, top, draw_width, draw_height): (usize, usize, usize, usize),
+    (from_x, from_y, from_width, from_height): (usize, usize, usize, usize),
+) {
+    (0..draw_height).for_each(|row| {
+        (0..draw_width).for_each(|column| {
+            for source in [
+                data[(from_y + row * from_height / draw_height) * image_width
+                    + from_x
+                    + column * from_width / draw_width],
+            ] {
+                pixels
+                    .get((top + row) * width + left + column)
+                    .iter()
+                    .for_each(|pixel| {
+                        for (alpha, below) in [(
+                            source >> 24,
+                            pixel.load(core::sync::atomic::Ordering::Relaxed),
+                        )] {
+                            pixel.store(
+                                (0..3).fold(0xFF00_0000, |mixed, shift| {
+                                    mixed
+                                        | ((((source >> (8 * shift) & 255) * alpha
+                                            + (below >> (8 * shift) & 255) * (255 - alpha))
+                                            / 255)
+                                            << (8 * shift))
+                                }),
+                                core::sync::atomic::Ordering::Relaxed,
+                            )
+                        }
+                    })
+            }
+        })
+    })
+}
+
 pub fn gui(
     pixels: &[core::sync::atomic::AtomicU32],
     width: usize,
     present: impl Fn(),
     halt: impl Fn() -> bool,
-    images: &[(usize, usize, &[u32])],
+    scene: (usize, usize, &[u32]),
+    sprite: (usize, usize, &[u32]),
 ) {
     checker(pixels, width);
-    for (height, count) in [(pixels.len() / width, images.len().max(1))] {
-        for columns in [(1..=count)
-            .find(|columns| columns * columns >= count)
-            .unwrap_or(1)]
-        {
-            for (cell_width, cell_height) in [(width / columns, height / count.div_ceil(columns))] {
-                for (box_width, box_height) in [(cell_width * 9 / 10, cell_height * 9 / 10)] {
-                    images
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, (image_width, image_height, data))| {
-                            *image_width > 0
-                                && *image_height > 0
-                                && data.len() >= image_width * image_height
-                        })
-                        .for_each(|(index, (image_width, image_height, data))| {
-                            for (draw_width, draw_height) in [if *image_width <= box_width
-                                && *image_height <= box_height
-                            {
-                                (*image_width, *image_height)
-                            } else if image_width * box_height >= image_height * box_width {
-                                (box_width, image_height * box_width / image_width)
-                            } else {
-                                (image_width * box_height / image_height, box_height)
-                            }] {
-                                for (left, top, draw_width, draw_height) in [(
-                                    index % columns * cell_width
-                                        + cell_width.saturating_sub(draw_width.max(1)) / 2,
-                                    index / columns * cell_height
-                                        + cell_height.saturating_sub(draw_height.max(1)) / 2,
-                                    draw_width.max(1),
-                                    draw_height.max(1),
-                                )] {
-                                    (0..draw_height).for_each(|row| {
-                                        (0..draw_width).for_each(|column| {
-                                            for source in [data[row * image_height / draw_height
-                                                * image_width
-                                                + column * image_width / draw_width]]
-                                            {
-                                                pixels
-                                                    .get((top + row) * width + left + column)
-                                                    .iter()
-                                                    .for_each(|pixel| {
-                                                        for (alpha, below) in [(
-                                                            source >> 24,
-                                                            pixel.load(
-                                                                core::sync::atomic::Ordering::Relaxed,
-                                                            ),
-                                                        )] {
-                                                            pixel.store(
-                                                                (0..3).fold(0xFF00_0000, |mixed, shift| {
-                                                                    mixed
-                                                                        | ((((source >> (8 * shift) & 255) * alpha
-                                                                            + (below >> (8 * shift) & 255)
-                                                                                * (255 - alpha))
-                                                                            / 255)
-                                                                            << (8 * shift))
-                                                                }),
-                                                                core::sync::atomic::Ordering::Relaxed,
-                                                            )
-                                                        }
-                                                    })
-                                            }
-                                        })
-                                    })
-                                }
-                            }
-                        });
+    for height in [pixels.len() / width] {
+        Some(scene)
+            .filter(|(image_width, image_height, data)| {
+                *image_width > 0 && *image_height > 0 && data.len() >= image_width * image_height
+            })
+            .into_iter()
+            .for_each(|(image_width, image_height, data)| {
+                for (from_width, from_height) in [if width * image_height >= height * image_width {
+                    (image_width, height * image_width / width)
+                } else {
+                    (width * image_height / height, image_height)
+                }] {
+                    draw(
+                        pixels,
+                        width,
+                        (image_width, data),
+                        (0, 0, width, height),
+                        (
+                            (image_width - from_width) / 2,
+                            (image_height - from_height) / 2,
+                            from_width,
+                            from_height,
+                        ),
+                    )
                 }
-            }
-        }
+            });
+        Some(sprite)
+            .filter(|(image_width, image_height, data)| {
+                *image_width > 0 && *image_height > 0 && data.len() >= image_width * image_height
+            })
+            .into_iter()
+            .for_each(|(image_width, image_height, data)| {
+                for (box_width, box_height) in [(width * 9 / 10, height * 9 / 10)] {
+                    for (draw_width, draw_height) in
+                        [if image_width <= box_width && image_height <= box_height {
+                            (image_width, image_height)
+                        } else if image_width * box_height >= image_height * box_width {
+                            (box_width, image_height * box_width / image_width)
+                        } else {
+                            (image_width * box_height / image_height, box_height)
+                        }]
+                    {
+                        for (draw_width, draw_height) in [(draw_width.max(1), draw_height.max(1))] {
+                            draw(
+                                pixels,
+                                width,
+                                (image_width, data),
+                                (
+                                    width.saturating_sub(draw_width) / 2,
+                                    height.saturating_sub(draw_height) / 2,
+                                    draw_width,
+                                    draw_height,
+                                ),
+                                (0, 0, image_width, image_height),
+                            )
+                        }
+                    }
+                }
+            });
     }
     present();
     while halt() {}

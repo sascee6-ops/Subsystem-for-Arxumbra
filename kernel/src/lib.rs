@@ -68,12 +68,12 @@ pub fn gui(
     width: usize,
     present: impl Fn(),
     halt: impl Fn() -> bool,
-    scene: (usize, usize, &[u32]),
+    background: (usize, usize, &[u32]),
     sprite: (usize, usize, &[u32]),
 ) {
     checker(pixels, width);
     for height in [pixels.len() / width] {
-        Some(scene)
+        Some(background)
             .filter(|(image_width, image_height, data)| {
                 *image_width > 0 && *image_height > 0 && data.len() >= image_width * image_height
             })

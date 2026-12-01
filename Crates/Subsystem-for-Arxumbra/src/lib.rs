@@ -549,6 +549,7 @@ pub fn Entry_point() {
                             I::i37,
                             I::i38,
                             I::i39,
+                            I::i40,
                         ]
                         .map(|art: &[u8]| {
                             images.add(bevy::image::Image::new(
@@ -603,7 +604,7 @@ pub fn Entry_point() {
                                             .unwrap()
                                             .map_or(String::from("> "), |text| String::from_utf8_lossy(text.value()).into_owned()),
                                         table
-                                            .get(format!("{}scene", &key.value()[..27]).as_str())
+                                            .get(format!("{}background", &key.value()[..27]).as_str())
                                             .unwrap()
                                             .map_or(Vec::new(), |bytes| bytes.value().to_vec()),
                                         table
@@ -615,9 +616,9 @@ pub fn Entry_point() {
                                 .collect::<Vec<_>>()
                         })
                         .enumerate()
-                        .map(|(row, (name, png, kind, dim, id, line, prompt, scene, sprite))| {
+                        .map(|(row, (name, png, kind, dim, id, line, prompt, background, sprite))| {
                             st.2.extend(png.map(|bytes| (row, bytes)));
-                            (name, None, kind, dim, id, [line, prompt], [scene, sprite])
+                            (name, None, kind, dim, id, [line, prompt], [background, sprite])
                         })
                         .collect();
                     commands.spawn_batch((0..272).map(|_| {
@@ -1254,8 +1255,9 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                 for (i, (glyph, title, count)) in [
                                                     (19, "Bootstrapped", 0b1110),
                                                     (14, "Graphical User Interface", 0b1010),
-                                                    (24, "Scene", 0b1000),
-                                                    (31, "Sprite", 0b1000),
+                                                    (40, "Initialization World", 0b1000),
+                                                    (24, "Initialization Background", 0b1000),
+                                                    (31, "Initialization Sprite", 0b1000),
                                                     (13, "Command Line Interface", 0b0110),
              (25, "Startup Line", 0b0100),
              (26, "Input", 0b0100),
@@ -1263,7 +1265,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                 .into_iter()
                                                 .filter(|(_, _, shown)| shown >> store.get(*ed).map_or(0, |pr| pr.2) & 1 == 1)
                                                 .enumerate()
-                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize + (store.get(*ed).map_or(0, |pr| pr.2) == 3) as usize)))
+                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize + 2 * (store.get(*ed).map_or(0, |pr| pr.2) == 3) as usize)))
                                                 {
                                                     for r in [rc(
                                                         cv.min.x + 40.0 + 28.0 * i as f32,
@@ -1326,25 +1328,28 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                              );
                          }
                      }
-                 } else if glyph == 24 || glyph == 31 {
-                     for (sprite, set, minus) in [(
+                 } else if glyph == 24 || glyph == 31 || glyph == 40 {
+                     for (slot_index, set, minus) in [(
                          (glyph == 31) as usize,
-                         store.get(*ed).is_some_and(|pr| !pr.6[(glyph == 31) as usize].is_empty()),
+                         store.get(*ed).is_some_and(|pr| glyph != 40 && !pr.6[(glyph == 31) as usize].is_empty()),
                          rc(r.max.x - 42.0, r.min.y + 10.0, r.max.x - 10.0, r.min.y + 42.0),
                      )] {
-                         for (id, rect) in [(39 + 2 * sprite, minus)].into_iter().filter(|_| set) {
+                         for (id, rect) in [(39 + 2 * slot_index, minus)].into_iter().filter(|_| set) {
                              bt.push((rect, id, 0.0, 8.2, !*picker, fades[0]));
                              spr(rect, 8.1, gr(0.157, fades[0]), 0);
                              spr(rect, 8.15, gr(0.26, fades[0]), 1);
                              spr(cs(rect.center().x, rect.center().y, 10.0, 2.0), 8.3, gr(0.93, fades[0]), 2);
                          }
-                         bt.push((r, 38 + 2 * sprite, 0.0, 8.02, !*picker, fades[0]));
-                         txt(r.min.x + 54.0, r.min.y + 17.0, 0, ["SCENE", "SPRITE"][sprite], 10.0, 8.3, gr(0.42, fades[0]));
+                         for id in [38 + 2 * slot_index].into_iter().filter(|_| glyph != 40) {
+                             bt.push((r, id, 0.0, 8.02, !*picker, fades[0]));
+                         }
+                         txt(r.min.x + 54.0, r.min.y + 17.0, 0, title.to_uppercase().as_str(), 10.0, 8.3, gr(0.42, fades[0]));
                          txt(
                              r.min.x + 54.0,
                              r.min.y + 35.0,
                              0,
-                             [["Click to set a background", "Background set"], ["Click to add a PNG", "Sprite set"]][sprite][set as usize],
+                             [["Define the scene", "Define the scene"], ["Set the background", "Background set"], ["Add a sprite", "Sprite set"]]
+                                 [(glyph != 40) as usize + (glyph == 31) as usize][set as usize],
                              14.0,
                              8.3,
                              gr(if set { 0.93 } else { 0.34 }, fades[0]),
@@ -1791,7 +1796,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                     Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
                                                         .iter_mut()
                                                         .for_each(|table| {
-                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["scene", "sprite"][slot_index]).as_str()).unwrap();
+                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite"][slot_index]).as_str()).unwrap();
                                                         });
                                                     tx.commit().unwrap();
                                                 });
@@ -1871,7 +1876,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                         .iter_mut()
                                                                         .for_each(|table| {
                                                                             table
-                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["scene", "sprite"][*slot as usize]).as_str(), bytes.as_slice())
+                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite"][*slot as usize]).as_str(), bytes.as_slice())
                                                                                 .unwrap();
                                                                         });
                                                                     tx.commit().unwrap();
@@ -1904,7 +1909,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                         store[project].5.clone(),
                                                         store[project].6.clone(),
                                                     )] {
-                                                        icons[40] = images.add(bevy::image::Image::new(
+                                                        icons[41] = images.add(bevy::image::Image::new(
                                                             bevy::render::render_resource::Extent3d {
                                                                 width: width as u32,
                                                                 height: height as u32,
@@ -2119,7 +2124,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                 machine.take().into_iter().for_each(|(_, _, on, thread, _, _)| {
                                     on.store(false, std::sync::atomic::Ordering::Release);
                                     thread.unpark();
-                                    icons[40] = icons[2].clone();
+                                    icons[41] = icons[2].clone();
                                 });
                                 *modal = false;
                                 *picker = false;
@@ -2131,7 +2136,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                     .into_iter()
                                     .for_each(|g| {
                                         *seen = g;
-                                        images.get_mut(&icons[40]).iter_mut().for_each(|image| {
+                                        images.get_mut(&icons[41]).iter_mut().for_each(|image| {
                                             image.data.iter_mut().for_each(|data| {
                                                 data.chunks_exact_mut(4).zip(pixels.iter()).for_each(|(rgba, pixel)| {
                                                     rgba.copy_from_slice(&pixel.load(std::sync::atomic::Ordering::Relaxed).to_le_bytes())

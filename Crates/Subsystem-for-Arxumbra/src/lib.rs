@@ -1572,7 +1572,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                             }
                                         }
                                         if *view == 4 {
-                                            spr(rc(0.0, 0.0, w, h), 1.0, gr(1.0, 1.0), 40);
+                                            spr(rc(0.0, 0.0, w, h), 1.0, gr(1.0, 1.0), 41);
                                         }
                                     });
                                     sit.for_each(|(_, _, v)| {

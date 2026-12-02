@@ -500,6 +500,7 @@ jobs:
             tap 1048 218; xdotool mousemove 1500 900; sleep 2; shot 30-cli-fullscreen 1
             xdotool type --delay 60 "hello world"; xdotool key Return; xdotool type --delay 60 "Subsystem for Arxumbra"; xdotool key Return; xdotool type --delay 60 "abcdefg"; xdotool key BackSpace BackSpace; sleep 0.3; shot 31-cli-typing 0.2
             for n in $(seq 1 40); do xdotool key Return; done; xdotool type --delay 40 "last line after scroll"; sleep 0.5; shot 32-cli-scrolled 0.3
+            sleep 4
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 33-gui-fullscreen 1
             hold_esc; xdotool mousemove 900 900; shot 34-registry-final 1.5

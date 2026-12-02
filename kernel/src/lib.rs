@@ -63,20 +63,25 @@ fn draw(
     })
 }
 
+fn usable(image: &(usize, usize, &[u32])) -> bool {
+    image.0 > 0 && image.1 > 0 && image.2.len() >= image.0 * image.1
+}
+
 pub fn gui(
     pixels: &[core::sync::atomic::AtomicU32],
     width: usize,
     present: impl Fn(),
     halt: impl Fn() -> bool,
     background: (usize, usize, &[u32]),
-    sprite: (usize, usize, &[u32]),
+    sprites: &[(usize, usize, &[u32])],
 ) {
     checker(pixels, width);
-    for height in [pixels.len() / width] {
+    for (height, shown) in [(
+        pixels.len() / width,
+        sprites.iter().filter(|image| usable(image)).count(),
+    )] {
         Some(background)
-            .filter(|(image_width, image_height, data)| {
-                *image_width > 0 && *image_height > 0 && data.len() >= image_width * image_height
-            })
+            .filter(usable)
             .into_iter()
             .for_each(|(image_width, image_height, data)| {
                 for (from_width, from_height) in [if width * image_height >= height * image_width {
@@ -98,39 +103,46 @@ pub fn gui(
                     )
                 }
             });
-        Some(sprite)
-            .filter(|(image_width, image_height, data)| {
-                *image_width > 0 && *image_height > 0 && data.len() >= image_width * image_height
-            })
-            .into_iter()
-            .for_each(|(image_width, image_height, data)| {
-                for (box_width, box_height) in [(width * 9 / 10, height * 9 / 10)] {
-                    for (draw_width, draw_height) in
-                        [if image_width <= box_width && image_height <= box_height {
-                            (image_width, image_height)
-                        } else if image_width * box_height >= image_height * box_width {
-                            (box_width, image_height * box_width / image_width)
-                        } else {
-                            (image_width * box_height / image_height, box_height)
-                        }]
-                    {
-                        for (draw_width, draw_height) in [(draw_width.max(1), draw_height.max(1))] {
-                            draw(
-                                pixels,
-                                width,
-                                (image_width, data),
-                                (
-                                    width.saturating_sub(draw_width) / 2,
-                                    height.saturating_sub(draw_height) / 2,
-                                    draw_width,
-                                    draw_height,
-                                ),
-                                (0, 0, image_width, image_height),
-                            )
+        for columns in [(1..=shown).find(|columns| columns * columns >= shown).unwrap_or(1)] {
+            sprites
+                .iter()
+                .filter(|image| usable(image))
+                .enumerate()
+                .for_each(|(index, &(image_width, image_height, data))| {
+                    for (cell_width, cell_height) in [(width / columns, height / shown.div_ceil(columns))] {
+                        for (box_width, box_height) in [(cell_width * 9 / 10, cell_height * 9 / 10)] {
+                            for (draw_width, draw_height) in [(box_width / image_width)
+                                .min(box_height / image_height)]
+                            .map(|factor| {
+                                if factor > 0 {
+                                    (image_width * factor, image_height * factor)
+                                } else if image_width * box_height >= image_height * box_width {
+                                    (box_width, image_height * box_width / image_width)
+                                } else {
+                                    (image_width * box_height / image_height, box_height)
+                                }
+                            }) {
+                                for (draw_width, draw_height) in [(draw_width.max(1), draw_height.max(1))] {
+                                    draw(
+                                        pixels,
+                                        width,
+                                        (image_width, data),
+                                        (
+                                            index % columns * cell_width
+                                                + cell_width.saturating_sub(draw_width) / 2,
+                                            index / columns * cell_height
+                                                + cell_height.saturating_sub(draw_height) / 2,
+                                            draw_width,
+                                            draw_height,
+                                        ),
+                                        (0, 0, image_width, image_height),
+                                    )
+                                }
+                            }
                         }
                     }
-                }
-            });
+                })
+        }
     }
     present();
     while halt() {}

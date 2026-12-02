@@ -181,12 +181,14 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -297,11 +299,16 @@ jobs:
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
         tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+        tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
+        tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5
@@ -644,12 +651,14 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -760,11 +769,16 @@ jobs:
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
         tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+        tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
+        tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5
@@ -2013,12 +2027,14 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -2129,11 +2145,16 @@ jobs:
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
         tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+        tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
+        tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5
@@ -2421,12 +2442,14 @@ jobs:
             rm -rf "$HOME"
             mkdir -p "$HOME"
             mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-            for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+            for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
               convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
             done
             convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
             convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
             convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
             for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
               seq 1 200 > "$HOME/$f"
             done
@@ -2537,11 +2560,16 @@ jobs:
             tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
             tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
             tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-            tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-            tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-            tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-            tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+            tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+            tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+            tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+            tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
             hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+            tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+            hold_esc; xdotool mousemove 1500 900; sleep 1.5
+            tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+            tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+            hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5
@@ -2728,12 +2756,14 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -2844,11 +2874,16 @@ jobs:
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
         tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+        tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
+        tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5
@@ -2958,12 +2993,14 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Pictures/img_09 Pictures/img_10 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -3074,11 +3111,16 @@ jobs:
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
         tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 458 438; xdotool mousemove 1500 900; shot 22f-gui-sprite-cleared 1.2
-        tap 340 438; tap 960 485; xdotool mousemove 1500 900; sleep 0.5
+        tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
+        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
+        tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
+        tap 570 218; xdotool mousemove 1500 900; sleep 1.5
+        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 966 218; xdotool mousemove 1500 900; shot 25-cli-editor 1.5

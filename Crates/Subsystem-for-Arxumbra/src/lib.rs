@@ -471,7 +471,7 @@ pub fn Entry_point() {
                     u8,
                     u64,
                     [String; 2],
-                    [Vec<u8>; 2],
+                    [Vec<u8>; 5],
                 )>,
                 usize,
                 Vec<(usize, Vec<u8>)>,
@@ -603,22 +603,20 @@ pub fn Entry_point() {
                                             .get(format!("{}prompt", &key.value()[..27]).as_str())
                                             .unwrap()
                                             .map_or(String::from("> "), |text| String::from_utf8_lossy(text.value()).into_owned()),
-                                        table
-                                            .get(format!("{}background", &key.value()[..27]).as_str())
-                                            .unwrap()
-                                            .map_or(Vec::new(), |bytes| bytes.value().to_vec()),
-                                        table
-                                            .get(format!("{}sprite", &key.value()[..27]).as_str())
-                                            .unwrap()
-                                            .map_or(Vec::new(), |bytes| bytes.value().to_vec()),
+                                        ["background", "sprite", "sprite2", "sprite3", "sprite4"].map(|name| {
+                                            table
+                                                .get(format!("{}{}", &key.value()[..27], name).as_str())
+                                                .unwrap()
+                                                .map_or(Vec::new(), |bytes| bytes.value().to_vec())
+                                        }),
                                     )
                                 })
                                 .collect::<Vec<_>>()
                         })
                         .enumerate()
-                        .map(|(row, (name, png, kind, dim, id, line, prompt, background, sprite))| {
+                        .map(|(row, (name, png, kind, dim, id, line, prompt, images))| {
                             st.2.extend(png.map(|bytes| (row, bytes)));
-                            (name, None, kind, dim, id, [line, prompt], [background, sprite])
+                            (name, None, kind, dim, id, [line, prompt], images)
                         })
                         .collect();
                     commands.spawn_batch((0..272).map(|_| {
@@ -659,7 +657,7 @@ pub fn Entry_point() {
                     }));
                     ma.5 = true;
                 }
-                pt.3.resize(44 + 2 * st.0.len(), [0.0; 4]);
+                pt.3.resize(50 + 2 * st.0.len(), [0.0; 4]);
                 Some((
                     (
                         std::ops::DerefMut::deref_mut(ma),
@@ -1230,7 +1228,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                                     .into_iter()
                                                                     .enumerate()
                                                                     {
-                                                                        bt.push((lr, 42 + 2 * i + k, 0.0, 5.0, !*modal && !*picker, a));
+                                                                        bt.push((lr, 48 + 2 * i + k, 0.0, 5.0, !*modal && !*picker, a));
                                                                         spr(
                                                                             cs(if k == 0 { lr.center().x } else { lr.min.x + 22.0 }, lr.center().y, 18.0, 18.0),
                                                                             6.0,
@@ -1258,6 +1256,9 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                     (40, "Initialization World", 0b1000),
                                                     (24, "Initialization Background", 0b1000),
                                                     (31, "Initialization Sprite", 0b1000),
+                                                    (31, "Initialization Sprite", 0b1000),
+                                                    (31, "Initialization Sprite", 0b1000),
+                                                    (31, "Initialization Sprite", 0b1000),
                                                     (13, "Command Line Interface", 0b0110),
              (25, "Startup Line", 0b0100),
              (26, "Input", 0b0100),
@@ -1265,7 +1266,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                 .into_iter()
                                                 .filter(|(_, _, shown)| shown >> store.get(*ed).map_or(0, |pr| pr.2) & 1 == 1)
                                                 .enumerate()
-                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize + 2 * (store.get(*ed).map_or(0, |pr| pr.2) == 3) as usize)))
+                                                .map(|(i, (glyph, title, _))| (i, (glyph, title, 3 + (store.get(*ed).map_or(0, |pr| pr.2) == 2) as usize + 5 * (store.get(*ed).map_or(0, |pr| pr.2) == 3) as usize)))
                                                 {
                                                     for r in [rc(
                                                         cv.min.x + 40.0 + 28.0 * i as f32,
@@ -1330,8 +1331,8 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                      }
                  } else if glyph == 24 || glyph == 31 || glyph == 40 {
                      for (slot_index, set, minus) in [(
-                         (glyph == 31) as usize,
-                         store.get(*ed).is_some_and(|pr| glyph != 40 && !pr.6[(glyph == 31) as usize].is_empty()),
+                         i.saturating_sub(3),
+                         store.get(*ed).is_some_and(|pr| glyph != 40 && !pr.6[i.saturating_sub(3)].is_empty()),
                          rc(r.max.x - 42.0, r.min.y + 10.0, r.max.x - 10.0, r.min.y + 42.0),
                      )] {
                          for (id, rect) in [(39 + 2 * slot_index, minus)].into_iter().filter(|_| set) {
@@ -1547,7 +1548,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                             for (r, id, _, z, _, al) in bt.iter() {
                                                 for ([hv, fc, pr, sl], ga) in [(
                                                     anim[*id],
-                                                    if (16..40).contains(id) { *al * anim[*id][0].max(anim[*id][1]) } else { *al },
+                                                    if (16..38).contains(id) { *al * anim[*id][0].max(anim[*id][1]) } else { *al },
                                                 )] {
                                                     if ga > 0.0 {
                                                         spr(
@@ -1788,7 +1789,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                         *xscroll = 0;
                                         *xsel = 0;
                                     }
-                                    Some(i @ (39 | 41)) if *view == 3 => {
+                                    Some(i @ (39 | 41 | 43 | 45 | 47)) if *view == 3 => {
                                         store.get_mut(*ed).into_iter().for_each(|pr| {
                                             for slot_index in [(i - 39) / 2] {
                                                 pr.6[slot_index] = Vec::new();
@@ -1796,15 +1797,15 @@ Some(i @ 16..=25) if *view == 5 => {
                                                     Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
                                                         .iter_mut()
                                                         .for_each(|table| {
-                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite"][slot_index]).as_str()).unwrap();
+                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4"][slot_index]).as_str()).unwrap();
                                                         });
                                                     tx.commit().unwrap();
                                                 });
                                             }
                                         });
                                     }
-                                    Some(i @ (4 | 38 | 40)) => {
-                                        *slot = (i == 40) as u8;
+                                    Some(i @ (4 | 38 | 40 | 42 | 44 | 46)) => {
+                                        *slot = (i.saturating_sub(38) / 2) as u8;
                                         *picker = true;
                                         *dirty = true;
                                         *pscroll = 0;
@@ -1844,7 +1845,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                 tx.commit().unwrap();
                                             });
                                             pending.clear();
-                                            store.push((std::mem::take(name), icon.take(), *kind, *dim, id, [String::new(), String::from("> ")], [Vec::new(), Vec::new()]));
+                                            store.push((std::mem::take(name), icon.take(), *kind, *dim, id, [String::new(), String::from("> ")], Default::default()));
                                         }
                                         *kind = 0;
                                         *dim = 0;
@@ -1876,7 +1877,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                         .iter_mut()
                                                                         .for_each(|table| {
                                                                             table
-                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite"][*slot as usize]).as_str(), bytes.as_slice())
+                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4"][*slot as usize]).as_str(), bytes.as_slice())
                                                                                 .unwrap();
                                                                         });
                                                                     tx.commit().unwrap();
@@ -1891,8 +1892,8 @@ Some(i @ 16..=25) if *view == 5 => {
                                             }
                                         }
                                     }
-                                    Some(i @ 42..) => {
-                                        for (project, gear) in [((i - 42) / 2, i % 2 == 0)] {
+                                    Some(i @ 48..) => {
+                                        for (project, gear) in [((i - 48) / 2, i % 2 == 0)] {
                                             *ed = project;
                                             if gear {
                                                 *view = 3;
@@ -1983,7 +1984,10 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                                 on.load(std::sync::atomic::Ordering::Acquire)
                                                                             },
                                                                             (decoded[0].0, decoded[0].1, decoded[0].2.as_slice()),
-                                                                            (decoded[1].0, decoded[1].1, decoded[1].2.as_slice()),
+                                                                            &decoded[1..]
+                                                                                .iter()
+                                                                                .map(|(image_width, image_height, data)| (*image_width, *image_height, data.as_slice()))
+                                                                                .collect::<Vec<_>>(),
                                                                         );
                                                                     }
                                                                 } else {

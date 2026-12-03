@@ -471,7 +471,7 @@ pub fn Entry_point() {
                     u8,
                     u64,
                     [String; 2],
-                    [Vec<u8>; 5],
+                    [Vec<u8>; 6],
                 )>,
                 usize,
                 Vec<(usize, Vec<u8>)>,
@@ -603,7 +603,7 @@ pub fn Entry_point() {
                                             .get(format!("{}prompt", &key.value()[..27]).as_str())
                                             .unwrap()
                                             .map_or(String::from("> "), |text| String::from_utf8_lossy(text.value()).into_owned()),
-                                        ["background", "sprite", "sprite2", "sprite3", "sprite4"].map(|name| {
+                                        ["background", "sprite", "sprite2", "sprite3", "sprite4", "world"].map(|name| {
                                             table
                                                 .get(format!("{}{}", &key.value()[..27], name).as_str())
                                                 .unwrap()
@@ -657,7 +657,7 @@ pub fn Entry_point() {
                     }));
                     ma.5 = true;
                 }
-                pt.3.resize(50 + 2 * st.0.len(), [0.0; 4]);
+                pt.3.resize(52 + 2 * st.0.len(), [0.0; 4]);
                 Some((
                     (
                         std::ops::DerefMut::deref_mut(ma),
@@ -1228,7 +1228,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                                                                     .into_iter()
                                                                     .enumerate()
                                                                     {
-                                                                        bt.push((lr, 48 + 2 * i + k, 0.0, 5.0, !*modal && !*picker, a));
+                                                                        bt.push((lr, 50 + 2 * i + k, 0.0, 5.0, !*modal && !*picker, a));
                                                                         spr(
                                                                             cs(if k == 0 { lr.center().x } else { lr.min.x + 22.0 }, lr.center().y, 18.0, 18.0),
                                                                             6.0,
@@ -1331,8 +1331,8 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                      }
                  } else if glyph == 24 || glyph == 31 || glyph == 40 {
                      for (slot_index, set, minus) in [(
-                         i.saturating_sub(3),
-                         store.get(*ed).is_some_and(|pr| glyph != 40 && !pr.6[i.saturating_sub(3)].is_empty()),
+                         [i.saturating_sub(3), 5][(glyph == 40) as usize],
+                         store.get(*ed).is_some_and(|pr| !pr.6[[i.saturating_sub(3), 5][(glyph == 40) as usize]].is_empty()),
                          rc(r.max.x - 42.0, r.min.y + 10.0, r.max.x - 10.0, r.min.y + 42.0),
                      )] {
                          for (id, rect) in [(39 + 2 * slot_index, minus)].into_iter().filter(|_| set) {
@@ -1341,7 +1341,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                              spr(rect, 8.15, gr(0.26, fades[0]), 1);
                              spr(cs(rect.center().x, rect.center().y, 10.0, 2.0), 8.3, gr(0.93, fades[0]), 2);
                          }
-                         for id in [38 + 2 * slot_index].into_iter().filter(|_| glyph != 40) {
+                         for id in [38 + 2 * slot_index] {
                              bt.push((r, id, 0.0, 8.02, !*picker, fades[0]));
                          }
                          txt(r.min.x + 54.0, r.min.y + 17.0, 0, title.to_uppercase().as_str(), 10.0, 8.3, gr(0.42, fades[0]));
@@ -1349,7 +1349,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                              r.min.x + 54.0,
                              r.min.y + 35.0,
                              0,
-                             [["Define the scene", "Define the scene"], ["Set the background", "Background set"], ["Add a sprite", "Sprite set"]]
+                             [["Define the scene", "Scene 25 x 12"], ["Set the background", "Background set"], ["Add a sprite", "Sprite set"]]
                                  [(glyph != 40) as usize + (glyph == 31) as usize][set as usize],
                              14.0,
                              8.3,
@@ -1789,7 +1789,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                         *xscroll = 0;
                                         *xsel = 0;
                                     }
-                                    Some(i @ (39 | 41 | 43 | 45 | 47)) if *view == 3 => {
+                                    Some(i @ (39 | 41 | 43 | 45 | 47 | 49)) if *view == 3 => {
                                         store.get_mut(*ed).into_iter().for_each(|pr| {
                                             for slot_index in [(i - 39) / 2] {
                                                 pr.6[slot_index] = Vec::new();
@@ -1797,11 +1797,24 @@ Some(i @ 16..=25) if *view == 5 => {
                                                     Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
                                                         .iter_mut()
                                                         .for_each(|table| {
-                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4"][slot_index]).as_str()).unwrap();
+                                                            table.remove(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4", "world"][slot_index]).as_str()).unwrap();
                                                         });
                                                     tx.commit().unwrap();
                                                 });
                                             }
+                                        });
+                                    }
+                                    Some(48) if *view == 3 => {
+                                        store.get_mut(*ed).into_iter().for_each(|pr| {
+                                            Some(db.begin_write().unwrap()).into_iter().for_each(|tx| {
+                                                Some(tx.open_table(redb::TableDefinition::<&str, &[u8]>::new("fs")).unwrap())
+                                                    .iter_mut()
+                                                    .for_each(|table| {
+                                                        table.insert(format!("/projects/{:016x}/world", pr.4).as_str(), [1u8].as_slice()).unwrap();
+                                                    });
+                                                tx.commit().unwrap();
+                                            });
+                                            pr.6[5] = vec![1];
                                         });
                                     }
                                     Some(i @ (4 | 38 | 40 | 42 | 44 | 46)) => {
@@ -1877,7 +1890,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                         .iter_mut()
                                                                         .for_each(|table| {
                                                                             table
-                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4"][*slot as usize]).as_str(), bytes.as_slice())
+                                                                                .insert(format!("/projects/{:016x}/{}", pr.4, ["background", "sprite", "sprite2", "sprite3", "sprite4", "world"][*slot as usize]).as_str(), bytes.as_slice())
                                                                                 .unwrap();
                                                                         });
                                                                     tx.commit().unwrap();
@@ -1892,15 +1905,15 @@ Some(i @ 16..=25) if *view == 5 => {
                                             }
                                         }
                                     }
-                                    Some(i @ 48..) => {
-                                        for (project, gear) in [((i - 48) / 2, i % 2 == 0)] {
+                                    Some(i @ 50..) => {
+                                        for (project, gear) in [((i - 50) / 2, i % 2 == 0)] {
                                             *ed = project;
                                             if gear {
                                                 *view = 3;
                                             } else {
                                                 *view = 4;
                                                 for (width, height, cli, gui) in [(w as usize, h as usize, store[project].2 == 2, store[project].2 == 3)] {
-                                                    for (pixels, generation, on, (tx, rx), texts, pngs) in [(
+                                                    for (pixels, generation, on, (tx, rx), texts, pngs, seed) in [(
                                                         (0..width * height)
                                                             .map(|_| std::sync::atomic::AtomicU32::new(0))
                                                             .collect::<std::sync::Arc<[std::sync::atomic::AtomicU32]>>(),
@@ -1909,6 +1922,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                         std::sync::mpsc::channel::<u8>(),
                                                         store[project].5.clone(),
                                                         store[project].6.clone(),
+                                                        store[project].4,
                                                     )] {
                                                         icons[41] = images.add(bevy::image::Image::new(
                                                             bevy::render::render_resource::Extent3d {
@@ -1984,10 +1998,11 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                                 on.load(std::sync::atomic::Ordering::Acquire)
                                                                             },
                                                                             (decoded[0].0, decoded[0].1, decoded[0].2.as_slice()),
-                                                                            &decoded[1..]
+                                                                            &decoded[1..5]
                                                                                 .iter()
                                                                                 .map(|(image_width, image_height, data)| (*image_width, *image_height, data.as_slice()))
                                                                                 .collect::<Vec<_>>(),
+                                                                            Some(seed).filter(|_| !pngs[5].is_empty()),
                                                                         );
                                                                     }
                                                                 } else {

@@ -181,14 +181,17 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+        convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -298,16 +301,18 @@ jobs:
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+        tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
         tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+        tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+        tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -651,14 +656,17 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+        convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -768,16 +776,18 @@ jobs:
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+        tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
         tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+        tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+        tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2027,14 +2037,17 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+        convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -2144,16 +2157,18 @@ jobs:
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+        tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
         tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+        tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+        tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2442,14 +2457,17 @@ jobs:
             rm -rf "$HOME"
             mkdir -p "$HOME"
             mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-            for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+            for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
               convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
             done
             convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
             convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
             convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-            echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-            echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+            convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+            echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
             for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
               seq 1 200 > "$HOME/$f"
             done
@@ -2559,16 +2577,18 @@ jobs:
             tap 656 158; xdotool mousemove 1500 900; sleep 1.5
             tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
             tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-            tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+            tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
             tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-            tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-            tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-            tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+            tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+            tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+            tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
             hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
             tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-            tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+            tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+            tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+            tap 284 294; xdotool mousemove 1500 900; sleep 0.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2756,14 +2776,17 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+        convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -2873,16 +2896,18 @@ jobs:
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+        tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
         tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+        tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+        tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -2993,14 +3018,17 @@ jobs:
         rm -rf "$HOME"
         mkdir -p "$HOME"
         mkdir -p "$HOME/Documents/Archive/Sketches" "$HOME/Documents/Drafts" "$HOME/Documents/Design Notes" "$HOME/Documents/Reference" "$HOME/Documents/Quill" "$HOME/Documents/Zed" "$HOME/Music" "$HOME/Pictures"
-        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Pictures/img_05 Pictures/img_06 Pictures/img_07 Pictures/img_08 Documents/scene; do
+        for f in avatar logo Pictures/grid Pictures/img_01 Pictures/img_02 Pictures/img_03 Pictures/img_04 Documents/scene; do
           convert -size 64x64 gradient:'#2a2a2a-#d0d0d0' -rotate $((${#f} * 17 % 360)) -gravity center -crop 48x48+0+0 +repage "$HOME/$f.png"
         done
         convert -size 640x400 plasma:fractal -depth 8 PNG32:"$HOME/Pictures/grid.png"
         convert -size 360x360 xc:none -fill '#e8423a' -draw 'circle 180,180 180,20' -fill '#ffffff90' -draw 'circle 240,130 240,70' -depth 16 PNG64:"$HOME/Pictures/img_01.png"
         convert -size 480x270 gradient:'#0b3d91-#f5a623' -gravity center -pointsize 56 -fill white -annotate 0 'Arxumbra' "$HOME/Pictures/img_02.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACV0lEQVR42l2UzY4kRQyEP/9k1XSzB7jzWDwX7wgHJLRIrDTsTldV2sEhe4cRPjkPDkeEQ2m//nLX/Rbcb4bmV9yKkUGdBTJkA3NRmkgig1UFhiM3zAz/7fdvfP7rlXkBvlHTOE+oTixuqBNpw9gxT7AENrAdi51u1oK/v0AJ9v1g30RfYovClFQfnGdjaUhNCwKQgIZI+OnHwEykHB4P+PJ6sCecB9x2SJtUgWGEAiGm9A5kgt1htnA9gRSgGJRdXAV+QWyGb8nXfy5CF9jTmgAzCDPaobsBI2VPIBzP4HYvRi65qiKG42lIhQDzBdgSBbTWhrTnhjknVxTbWO/zFDVFRNAG1dCCeh7NGtSguxajOeH2AhGDbnHO5jRgwsvLzrwatdawQwbr3HLSv8NCumBeUBNyH2ROjm/FPpzH28W8mqnFJhNiX4y7hQ8DhJmR3YummbFnkhlQb4QFNYsf7ncwo3VRFG6iG5zAvTHVAhrb0v843lDBvq2M5BDbHtQ8iZGYFd615LlDN90fpHWDO4xhbEPkWPEXE8kxN8TFrDW0jyAzmUcz5wcg86eJwzDXCput0EUKt6ARs+BqiKuoLua5fP2er3SD2cu8x4ThkLbAPQZmgRlYTVTwdoA/l41YR5BEXhPcYMQnYrsYXnQ311FUNdvYaG/QRsSFmUDgNnjZhd5/BU9mTd4u8KPJMCCYh4hwXh8HopCaGM4+diRRJbqbT7fBtCSnCkv4/Pl1yWHRXnV+6EHWmB7vbzc4ruLn8UJiy+Bind1Wxv4b/tD/vxz4408gXvkXXnRyqLRXKWAAAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_dirt.png"
-        echo iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAACr0lEQVR42j2UzW5kNRBGT1X53u50ehJQZlggRWLFYsQjwJLH4jFZsEXAgJgJk0533x/b9bG4gYU3lvypfL5j2/tfvpcHWEv6IKbS6b1ypJCZTAZ23HPtHaudt9r2n31lOO7p8wujG8ZPiBH4Bxjg9v2Ry9MZPgAB998eef7jDI83cJrgL6DD8bsvOD99BkEByuPP8OXBWZ+SBfh6f+TPTxfqr2IUPJw6Hy7wEG85f/zI4beJ6wkezHmZ9iy/zwwr2I8/oHf3t+xTXNpEfTjQldwtyXpZWIB5hFOBUuEbRnprfBqTlvDORurLSnk8w8O+UXYF9jc8/33hcBi4HXZco7JImBVqE/thgMvMOI585UnZ72jX5PO6Uu4T3vRkul54c3fgbjcweDCdzxwd3owD81yxBhGNIQolIIHpdGGwPZcGBYeMJBusbeGmOK1VlgpeYF4quwF2u6C2jrxxujaKQRQDtAFfE1oX4xAsU2fuHTMoBVqDu4OzrkmtnQijNXEzgruxNhElwKFkAVlhxBmKU0ujdeFmuAvvI8U6GSIBa41lhi6RDsPB6IKSgAzMbBPHhFlDbhgwLTMAFk5E4MMAXglBuoOJ4DWoWWc2COuYOm6QLmTb/SM36QxRB0PFGZQYRuMVhQSZSZoBndjOIgQG4UaYEQoS0ZWYgWEETuvC9NqaZSESDCc9SQOXEwJvEOYoAgFFgBKTkAXIKfZfkBkhMEE1I00UgaVwGaUEKgUcyCQzkURmB39tTQZEh74x6C7SoCmxBJNoWZGgtraFICRIM1KO/mckQ0A3RyRdwtheeV0gatLWhbphY4ztp3ALem6WlzBYl6TsRoo7yop6Y5XhGJfaCYfA8SEIB2HUntDhMi0Io7QFri1Z5s0XaVubT1D7Nhk9sSW3VgWu10mGTc5/AX6UoXEqH9kDAAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_grass.png"
+        convert -size 640x360 gradient:'#3b8fe0-#c4e6ff' -depth 8 PNG32:"$HOME/Pictures/sky.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB9UlEQVR42m2S0W7aMBRAD1GauDaQFNaC2EOrddWkPmwv+4BpX7Qf24/srdJUCWlUrboyEE3iADYmpdseqniAdl/iXPlen3vsxtcvn/7ky4r9KIzjSAkAWocRw4eMQae1syc3FWG+rNC2YqoNvVQx1YbL02MajQBtK0q7JpExUsRou3vQj4kmqH96qaKbSHqp4uZXAcBoonHVBoBuIgFQIgJgqg1NEREMH3JGE40SEVlp6SaSRMYoEXHeTxFRSGnXO8UAIgrJFyvCj2/73GdLjPuHd3U7o9OMqTa/aYoDRBSSlZbRRPP+7MSPZVrPhItV5fGy0gJwdtJm0Gn9t+l+BHWhW298k0TGiDjcwf784ZS2jDGu4nG+8nkv0biXm6jj23AMwM2k8I1dtaG0a5riwNMF2zhv+kd+3RQH/nYAL9JVG58DCArj2KbYj5oqkbEvrJ2lLUFwpISfZ/tbb748Pebqdsb949y/k1q2XriXEUQcokTkxY3zhcfOSks/lbRl7L2Udk03kS8Ew4fc42elZaoNiYw9du1h0Gl5L3X+++2M4N3rjkeqkZWIUCJiqo2XZ1xFL1WMJhqA67sZF4MO4b6067sZAEv3xHk/3ZHZSxWv2ode4riwhD9zw3z1tNWiAcBhHDEu7E5+XFiWrsKsnwFYuA1/AUoG9YfdibB/AAAAAElFTkSuQmCC | base64 -d > "$HOME/Pictures/tile_dirt.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACa0lEQVR42l2Ty07bUBCGv7i5OHZCriQhQoQSpHaBIrVSu0KoL9AXaLd9Gd6hu+5Ys+iylegGoSwoQqBCCqiYxMSJ7cQnthtIF1YO0LMZjWbmn8v/n9j27OMsxjOcyZj5y6Uz0s+lM/z/5jHx6y/x07Nr7kdR4OrQBmBjsw7A0Z4h/aM9g43NOmbXxjwTrLTyhMaU+GPkyrrG1b7Lt89nlF9qAPRPBGxGMbNro2pJVlpJ2jsGqh4jfnPicf3DkSBbbYVrS9CrJKXvuoLj3T7vPq1jdm2Od/u8P9XYKQyJmz89ttqKBGiUMzTKGS6/jqX/Zcdg43vAQeWKsRmy1VaIaXesH4TEtj+8mSnMJEDP9qjmdWkBLvtj1HgMYygoZtM0yhl6tsfdLIZS1BIA6Go0cjWvo6tJaQFeNysAvHq+SKOc4bxrs1Yr8McaoWTTUVKnO5QFxiCi5fDCBMByBGu1QkShCGjW8jJHUdUEjgio5nU8P8QRAfVilp7tUV5IU8pp6GqSTncY6UJL4YhArqzcDr0nIslpKTrdIdW8Tt+dYDkCzw9Rkw+M++GUnJZiuZSNdHBhuhQzKcLpPRk1Ifdv1vIAnHcjgdWLWYzBSIINRpMIYLWywNpSAcsRsovnh5RyGpYjaK1WUFNxLEfQdye8fVHHciJGlPnYfjCVxfOOliPQ1SSeH9K5iW7QrOWxHEEpFylVWSzoTy4+T3o8ybwJQCmn4YiA/VPj4YiOCGitVqSQ5rqYJ8tfKIKI0qUC5YU0APH2b5P+KCCRTGCPfAYjn1vXp5hNMxhNKGbTeMHDbXqOzfL0Hi+449b1+QdC8CF7GYZZcAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_grass.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB5UlEQVR42nWTu47aQBSGv3VcWCbxSkdOCoRgChpoaCioKHkAP12klOkihTIPQIUUB1EBKznIslhv4x0uAccbik2ReGTncprRmfnPf/5zmZsPHz89a/0IgO/7ZFlGaY1Gg8vlYvwoiuh2u8bf7RJsrR85HPbEcYxSCgCtNafTyfhxHAOglKphr9cf2FmWYdsv8DzPBPb7fRzHQWsNQL/fJ89zk7kkBrAOhwMiQqvVQkRQSpHnuQkGasFVRcX3AnswGLDfa1arlanf932UUrWyqla9sy+XC3meo5RiPB4DMJ1OybKMyWRCFEUAiIgJEhGj0C6bJiIkSYKIEAQBgPH/tCiKEBHSNMXyfR8RwXVdM4HlckmSJLXM5XtVQa/Xw5rP579nuqsBSrKiKGrvruviui7dbpfj8Yg1Go34n4kIeZ4ThiHb7bY2EdODzWaD570yskSEoigMsNqT6XQKwHA4NAQ3b9+9f95uv/7VrLLm6g60221DNBwOeUjvsQCzRGVQGIbMZrPa0pRTSZLEKDqejlhZluE4DovFwgCDICAIAkNS3cqSyHVdbr1brE6ng9YapRSO4wBwPp9rmf5FUmLtu7s1304n0jSl2WwC8JDem/PNa5/1ek2z2eRL+PnXN3/ZAOD69MRP0wQLtfYlV64AAAAASUVORK5CYII= | base64 -d > "$HOME/Pictures/tile_stone.png"
+        echo iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACVklEQVR42l2Sv2sUQRTHP3fZ5C6zuInrVcdxDGHTbCeksdJUViKcldgF7Ewn2PpHpBIRKxHR2GlhCDFNMBxHkHBEiGGJm82vzdzmsje3WYVYXHbJ5XUz8+bzvu/7XuHDpy8XSp0AUKlUANja2iKKIhzHwTRNer0eANvb2ziOA0AYhiSJxlhf/0Ecn+G6LkGwh9Ya3/+DlJIo6pCm52itLwvcIoo6AFjWDY6PDjAcx8kvs0QpJVlorVFKAWDbdn7fbrcpjY1SBFBK5Z+FEFwNpVT+8SooK1I0TRPbtlFK0Ww2mX+S8uzOG4QQCCGo1WoIIeh2u3n/SZLged4AMD4+jud5OI5Do9Ggt/mK5RWf1dVVtNZorWm320gpabVaAPi+j+u6ABhhGCKlJEkSABbW5qhP12lMQxzHKKWwLIsXTw16m8ssrM3lSgAMAM/zkFIOGaaUyhNt286VURq0oLUmCIIBwHVdtNa5WZmRGSxTJm4KvMt2bNumWq0OAL7vU6vVUErlarLKmbnZomVvGdzIEsvlMlprpJT56JIkQSlFo9EAYHFxkTAMmZqaotvtUhobHQCuh23bl6Yt8K78nN3dXYAh0MzMDPvBHsVKpYLnebl8IQTNZjM3LZMqhCCOYx7fD3g7/xOA0+4pIw8ePno5MlIEYHJyksPDQ2ZnZ/l1do/33/+RpilRFGGaJv1+n9ul1yyv+Bwbd/mbphQ+fv56sbT0DcuyhnYdoF6v57uQRTYh3/c5OjrA2NhoURob5Tzpsx/sDQGunycmJuh0Ttj5vUO1WqVQgP9zXT/TjGguHAAAAABJRU5ErkJggg== | base64 -d > "$HOME/Pictures/tile_ore.png"
         for f in Documents/todo.txt Documents/notes.md Documents/Cargo.toml Documents/main.rs Documents/Drafts/d1.txt notes.txt; do
           seq 1 200 > "$HOME/$f"
         done
@@ -3110,16 +3138,18 @@ jobs:
         tap 656 158; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; shot 22-gui-editor 1.5
         tap 312 366; xdotool mousemove 1500 900; shot 22b-gui-background-picker 1.2
-        tap 960 459; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
+        tap 960 589; xdotool mousemove 1500 900; shot 22c-gui-background-set 1.2
         tap 340 438; tap 960 511; xdotool mousemove 1500 900; shot 22d-gui-sprite-set 1.2
-        tap 340 438; tap 960 693; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
-        tap 368 510; tap 960 719; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
-        tap 396 582; tap 960 485; tap 424 654; tap 960 511; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+        tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
+        tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
+        tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
         hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
         tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-        tap 514 582; tap 542 654; xdotool mousemove 1500 900; shot 23c-gui-sprites-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
+        tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
+        tap 284 294; xdotool mousemove 1500 900; sleep 0.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5
         tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
         hold_esc; xdotool mousemove 1500 900; sleep 1.5

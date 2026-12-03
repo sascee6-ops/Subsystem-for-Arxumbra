@@ -67,6 +67,19 @@ fn usable(image: &(usize, usize, &[u32])) -> bool {
     image.0 > 0 && image.1 > 0 && image.2.len() >= image.0 * image.1
 }
 
+fn hash(seed: u64, x: usize, y: usize) -> u64 {
+    [seed ^ (x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (y as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F)]
+        .map(|mixed| (mixed ^ mixed >> 32).wrapping_mul(0xFF51_AFD7_ED55_8CCD))
+        .map(|mixed| (mixed ^ mixed >> 29).wrapping_mul(0xC4CE_B9FE_1A85_EC53) >> 33)[0]
+}
+
+fn top(seed: u64, column: usize) -> usize {
+    3 + (hash(seed, column / 4, 0) as usize % 4 * (4 - column % 4)
+        + hash(seed, column / 4 + 1, 0) as usize % 4 * (column % 4)
+        + 2)
+        / 4
+}
+
 pub fn gui(
     pixels: &[core::sync::atomic::AtomicU32],
     width: usize,
@@ -74,11 +87,12 @@ pub fn gui(
     halt: impl Fn() -> bool,
     background: (usize, usize, &[u32]),
     sprites: &[(usize, usize, &[u32])],
+    world: Option<u64>,
 ) {
     checker(pixels, width);
     for (height, shown) in [(
         pixels.len() / width,
-        sprites.iter().filter(|image| usable(image)).count(),
+        sprites.iter().filter(|image| usable(image) && world.is_none()).count(),
     )] {
         Some(background)
             .filter(usable)
@@ -106,7 +120,7 @@ pub fn gui(
         for columns in [(1..=shown).find(|columns| columns * columns >= shown).unwrap_or(1)] {
             sprites
                 .iter()
-                .filter(|image| usable(image))
+                .filter(|image| usable(image) && world.is_none())
                 .enumerate()
                 .for_each(|(index, &(image_width, image_height, data))| {
                     for (cell_width, cell_height) in [(width / columns, height / shown.div_ceil(columns))] {
@@ -143,6 +157,54 @@ pub fn gui(
                     }
                 })
         }
+        world.into_iter().for_each(|seed| {
+            sprites
+                .iter()
+                .find(|image| usable(image))
+                .into_iter()
+                .for_each(|&(reference_width, reference_height, _)| {
+                    for (cell_width, cell_height) in [(width / 25 / reference_width).min(height / 12 / reference_height)]
+                        .map(|factor| {
+                            if factor > 0 {
+                                (reference_width * factor, reference_height * factor)
+                            } else {
+                                ((width / 25).max(1), (height / 12).max(1))
+                            }
+                        })
+                    {
+                        (0..25 * 12_usize).for_each(|cell| {
+                            for (column, row) in [(cell % 25, cell / 25)] {
+                                row.checked_sub(top(seed, column))
+                                    .and_then(|depth| {
+                                        (match depth {
+                                            0 => &[1, 0][..],
+                                            1..=2 => &[0, 1][..],
+                                            _ if hash(seed, column, row) % 9 == 0 => &[3, 2, 0, 1][..],
+                                            _ => &[2, 0, 1][..],
+                                        })
+                                        .iter()
+                                        .find_map(|&index| sprites.get(index).filter(|image| usable(image)))
+                                    })
+                                    .into_iter()
+                                    .for_each(|&(image_width, image_height, data)| {
+                                        draw(
+                                            pixels,
+                                            width,
+                                            (image_width, data),
+                                            (
+                                                width.saturating_sub(25 * cell_width) / 2 + column * cell_width,
+                                                height.saturating_sub(12 * cell_height) / 2 + row * cell_height,
+                                                cell_width,
+                                                cell_height,
+                                            ),
+                                            (0, 0, image_width, image_height),
+                                        )
+                                    })
+                            }
+                        })
+                    }
+                })
+        })
     }
     present();
     while halt() {}

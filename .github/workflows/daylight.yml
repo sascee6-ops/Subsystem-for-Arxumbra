@@ -492,13 +492,14 @@ jobs:
             tap 340 438; tap 960 615; xdotool mousemove 1500 900; shot 22e-gui-sprite-replaced 1.2
             tap 368 510; tap 960 641; xdotool mousemove 1500 900; shot 22f-gui-two-sprites 1.2
             tap 396 582; tap 960 693; tap 424 654; tap 960 667; xdotool mousemove 1500 900; shot 22g-gui-four-sprites 1.2
+            tap 452 726; xdotool mousemove 1500 900; shot 22h-gui-generation-set 1.2
             hold_esc; xdotool mousemove 1500 900; shot 23-workspace-back 1.5
             tap 652 218; xdotool mousemove 1500 900; sleep 2; shot 23b-gui-four-fullscreen 1
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 570 218; xdotool mousemove 1500 900; sleep 1.5
-            tap 284 294; xdotool mousemove 1500 900; shot 22h-gui-world-set 1.2
-            tap 402 294; xdotool mousemove 1500 900; shot 22i-gui-world-cleared 1.2
-            tap 284 294; xdotool mousemove 1500 900; sleep 0.5
+            tap 284 294; xdotool mousemove 1500 900; shot 22i-gui-world-set 1.2
+            tap 570 726; xdotool mousemove 1500 900; shot 22j-gui-generation-cleared 1.2
+            tap 452 726; xdotool mousemove 1500 900; sleep 0.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5

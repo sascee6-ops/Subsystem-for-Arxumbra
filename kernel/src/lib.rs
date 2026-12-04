@@ -438,6 +438,30 @@ pub fn gui(
                                     .filter(usable)
                                     .map_or_else(|| sky(pixels, width, height), |image| cover(pixels, width, height, image));
                                 view(pixels, (width, height), (columns, rows), &grid, &colors, camera);
+                                (0..64).for_each(|bit| {
+                                    (0..8).for_each(|dy| {
+                                        (0..8).for_each(|dx| {
+                                            pixels[dy * width + bit * 10 + dx].store(
+                                                [0xFF00_0000, 0xFFFF_FFFF][(seed >> bit & 1) as usize],
+                                                core::sync::atomic::Ordering::Relaxed,
+                                            )
+                                        })
+                                    })
+                                });
+                                (0..columns).for_each(|tx| {
+                                    for (px, py) in [(
+                                        (tx as i64 * 1024 - camera.0) / steps(camera.2) + width as i64 / 2,
+                                        (heights[tx] as i64 * 1024 - camera.1) / steps(camera.2) + height as i64 / 2,
+                                    )] {
+                                        Some((px, py))
+                                            .filter(|&(px, py)| px >= 0 && px < width as i64 && py >= 0 && py < height as i64)
+                                            .into_iter()
+                                            .for_each(|(px, py)| {
+                                                pixels[py as usize * width + px as usize]
+                                                    .store(0xFF00_00FF, core::sync::atomic::Ordering::Relaxed)
+                                            })
+                                    }
+                                });
                                 present();
                             })
                         }

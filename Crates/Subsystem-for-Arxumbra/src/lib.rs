@@ -500,7 +500,8 @@ pub fn Entry_point() {
                     std::sync::Arc<std::sync::atomic::AtomicBool>,
                     std::thread::Thread,
                     u32,
-                    std::sync::mpsc::Sender<u8>, )>, (bevy::math::Vec2, f32, bool, bevy::math::Vec2, Option<bevy::math::Vec2>), )>,
+                    std::sync::mpsc::Sender<u8>,
+                    std::sync::Arc<std::sync::atomic::AtomicU32>, )>, (bevy::math::Vec2, f32, bool, bevy::math::Vec2, Option<bevy::math::Vec2>), )>,
              ic: bevy::ecs::system::Local<Vec<bevy::asset::Handle<bevy::image::Image>>>| {
                 Some((kb, wheel, images, commands, sprites, texts, winit, ma, fo, st, pt, ic))
                     .iter_mut()
@@ -739,7 +740,7 @@ pub fn Entry_point() {
                                     machine
                                         .iter()
                                         .filter(|_| store.get(*ed).is_some_and(|pr| pr.2 == 2))
-                                        .for_each(|(_, _, _, thread, _, tx)| {
+                                        .for_each(|(_, _, _, thread, _, tx, _)| {
                                             std::iter::once(8_u8)
                                                 .filter(|_| e.logical_key == bevy::input::keyboard::Key::Backspace)
                                                 .chain(std::iter::once(10_u8).filter(|_| e.logical_key == bevy::input::keyboard::Key::Enter))
@@ -1351,7 +1352,7 @@ for (left, right, col) in [(side + 48.0, (w - 52.0).max(side + 49.0), (w - 52.0)
                              r.min.x + 54.0,
                              r.min.y + 35.0,
                              0,
-                             [["Define the scene", "Scene defined"], ["Set the background", "Background set"], ["Add a sprite", "Sprite set"], ["Generate the map", "Map 25 x 12"]]
+                             [["Define the scene", "Scene defined"], ["Set the background", "Background set"], ["Add a sprite", "Sprite set"], ["Generate the map", "Map 3840 x 2160"]]
                                  [[40, 24, 31, 41].iter().position(|&g| g == glyph).unwrap()][set as usize],
                              14.0,
                              8.3,
@@ -1917,7 +1918,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                             } else {
                                                 *view = 4;
                                                 for (width, height, cli, gui) in [(w as usize, h as usize, store[project].2 == 2, store[project].2 == 3)] {
-                                                    for (pixels, generation, on, (tx, rx), texts, pngs, seed) in [(
+                                                    for (pixels, generation, on, (tx, rx), texts, pngs, seed, (pointer, shared)) in [(
                                                         (0..width * height)
                                                             .map(|_| std::sync::atomic::AtomicU32::new(0))
                                                             .collect::<std::sync::Arc<[std::sync::atomic::AtomicU32]>>(),
@@ -1927,6 +1928,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                         store[project].5.clone(),
                                                         store[project].6.clone(),
                                                         store[project].4,
+                                                        [std::sync::Arc::new(std::sync::atomic::AtomicU32::new(0))].map(|a| (a.clone(), a))[0].clone(),
                                                     )] {
                                                         icons[42] = images.add(bevy::image::Image::new(
                                                             bevy::render::render_resource::Extent3d {
@@ -2001,6 +2003,11 @@ Some(i @ 16..=25) if *view == 5 => {
                                                                                 std::thread::park();
                                                                                 on.load(std::sync::atomic::Ordering::Acquire)
                                                                             },
+                                                                            || rx.try_recv().ok(),
+                                                                            || {
+                                                                                [pointer.load(std::sync::atomic::Ordering::Relaxed)]
+                                                                                    .map(|p| ((p >> 16) as usize, (p & 0xFFFF) as usize))[0]
+                                                                            },
                                                                             (decoded[0].0, decoded[0].1, decoded[0].2.as_slice()),
                                                                             &decoded[1..5]
                                                                                 .iter()
@@ -2027,6 +2034,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                                             .clone(),
                                                             0,
                                                             tx,
+                                                            shared,
                                                         ));
                                                     }
                                                 }
@@ -2130,6 +2138,13 @@ Some(i @ 16..=25) if *view == 5 => {
                                             .min(store.len().div_ceil(cols).saturating_sub(rows));
                                     } else if *view == 5 {
                                         *xscroll = ((*xscroll as f32 - steps).max(0.0) as usize).min(xlist.len().saturating_sub(vis));
+                                    } else if *view == 4 && store.get(*ed).is_some_and(|pr| pr.2 == 3) {
+                                        machine.iter().for_each(|(_, _, _, thread, _, tx, _)| {
+                                            (0..steps.abs() as usize).for_each(|_| {
+                                                tx.send(if steps > 0.0 { b'+' } else { b'-' }).ok();
+                                            });
+                                            thread.unpark();
+                                        });
                                     }
                                 });
                             *esc = if !keys.pressed(bevy::input::keyboard::KeyCode::Escape) {
@@ -2144,7 +2159,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                     5 => 1,
                                     v => (v - 1).min(2),
                                 };
-                                machine.take().into_iter().for_each(|(_, _, on, thread, _, _)| {
+                                machine.take().into_iter().for_each(|(_, _, on, thread, _, _, _)| {
                                     on.store(false, std::sync::atomic::Ordering::Release);
                                     thread.unpark();
                                     icons[42] = icons[2].clone();
@@ -2153,7 +2168,38 @@ Some(i @ 16..=25) if *view == 5 => {
                                 *picker = false;
                                 *esc = -1.0;
                             }
-                            machine.iter_mut().for_each(|(pixels, generation, _, _, seen, _)| {
+                            machine
+                                .iter()
+                                .filter(|_| *view == 4 && store.get(*ed).is_some_and(|pr| pr.2 == 3))
+                                .for_each(|(_, _, _, thread, _, tx, shared)| {
+                                    shared.store(
+                                        ptr.map_or(0, |p| ((p.x.max(0.0) as u32) << 16) | (p.y.max(0.0) as u32 & 0xFFFF)),
+                                        std::sync::atomic::Ordering::Relaxed,
+                                    );
+                                    [
+                                        (bevy::input::keyboard::KeyCode::KeyW, b'w', false),
+                                        (bevy::input::keyboard::KeyCode::ArrowUp, b'w', false),
+                                        (bevy::input::keyboard::KeyCode::KeyA, b'a', false),
+                                        (bevy::input::keyboard::KeyCode::ArrowLeft, b'a', false),
+                                        (bevy::input::keyboard::KeyCode::KeyS, b's', false),
+                                        (bevy::input::keyboard::KeyCode::ArrowDown, b's', false),
+                                        (bevy::input::keyboard::KeyCode::KeyD, b'd', false),
+                                        (bevy::input::keyboard::KeyCode::ArrowRight, b'd', false),
+                                        (bevy::input::keyboard::KeyCode::Equal, b'+', true),
+                                        (bevy::input::keyboard::KeyCode::NumpadAdd, b'+', true),
+                                        (bevy::input::keyboard::KeyCode::Minus, b'-', true),
+                                        (bevy::input::keyboard::KeyCode::NumpadSubtract, b'-', true),
+                                    ]
+                                    .iter()
+                                    .filter(|(key, _, once)| keys.just_pressed(*key) || (!*once && keys.pressed(*key)))
+                                    .for_each(|(_, byte, once)| {
+                                        (0..if *once { 1 } else { (dt * 60.0).round().max(1.0) as usize }).for_each(|_| {
+                                            tx.send(*byte).ok();
+                                        });
+                                    });
+                                    thread.unpark();
+                                });
+                            machine.iter_mut().for_each(|(pixels, generation, _, _, seen, _, _)| {
                                 Some(generation.load(std::sync::atomic::Ordering::Acquire))
                                     .filter(|g| g != seen)
                                     .into_iter()

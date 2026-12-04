@@ -1,5 +1,11 @@
 #![no_std]
 
+extern crate alloc;
+
+mod tiles;
+
+use alloc::vec::Vec;
+
 fn checker(pixels: &[core::sync::atomic::AtomicU32], width: usize) {
     pixels.iter().enumerate().for_each(|(index, pixel)| {
         pixel.store(
@@ -73,11 +79,253 @@ fn hash(seed: u64, x: usize, y: usize) -> u64 {
         .map(|mixed| (mixed ^ mixed >> 29).wrapping_mul(0xC4CE_B9FE_1A85_EC53) >> 33)[0]
 }
 
-fn top(seed: u64, column: usize) -> usize {
-    3 + (hash(seed, column / 4, 0) as usize % 4 * (4 - column % 4)
-        + hash(seed, column / 4 + 1, 0) as usize % 4 * (column % 4)
-        + 2)
-        / 4
+fn smooth(t: usize) -> usize {
+    t * t * (768 - 2 * t) / 65536
+}
+
+fn lerp(a: usize, b: usize, t: usize) -> usize {
+    (a * (256 - t) + b * t) / 256
+}
+
+fn corner(seed: u64, x: usize, y: usize) -> usize {
+    hash(seed, x, y) as usize & 1023
+}
+
+fn noise(seed: u64, x: usize, y: usize, cell: usize) -> usize {
+    [(x / cell, y / cell, smooth(x % cell * 256 / cell), smooth(y % cell * 256 / cell))].map(|(column, row, across, down)| {
+        lerp(
+            lerp(corner(seed, column, row), corner(seed, column + 1, row), across),
+            lerp(corner(seed, column, row + 1), corner(seed, column + 1, row + 1), across),
+            down,
+        )
+    })[0]
+}
+
+fn fbm(seed: u64, salt: u64, x: usize, y: usize, cell: usize) -> usize {
+    (noise(seed.wrapping_add(salt), x, y, cell) * 4
+        + noise(seed.wrapping_add(salt + 100), x, y, cell / 2) * 2
+        + noise(seed.wrapping_add(salt + 200), x, y, cell / 4))
+        / 7
+}
+
+fn surface(seed: u64, x: usize) -> usize {
+    140 + fbm(seed, 3, x, 0, 1100) * 340 / 1024 + fbm(seed, 6, x, 0, 180) * 110 / 1024 + fbm(seed, 9, x, 0, 48) * 16 / 1024
+}
+
+fn desert(seed: u64, x: usize) -> bool {
+    noise(seed.wrapping_add(40), x, 0, 800) > 690
+}
+
+fn trunk(seed: u64, x: usize) -> usize {
+    [hash(seed.wrapping_add(50), x, 0)].map(|roll| {
+        if roll % 6 == 0
+            && !desert(seed, x)
+            && (1..=6).all(|back| x < back || hash(seed.wrapping_add(50), x - back, 0) % 6 != 0)
+        {
+            6 + (roll / 6 % 6) as usize
+        } else {
+            0
+        }
+    })[0]
+}
+
+fn tree(seed: u64, heights: &[usize], x: usize, y: usize) -> u8 {
+    (x.saturating_sub(4)..=(x + 4).min(heights.len() - 1))
+        .filter_map(|column| {
+            Some(trunk(seed, column))
+                .filter(|&height| height > 0)
+                .map(|height| (column, heights[column] - height))
+        })
+        .find_map(|(column, top)| {
+            if column.abs_diff(x).pow(2) * 9 + (y + 1).abs_diff(top).pow(2) * 16 <= 144 {
+                Some(12)
+            } else if column == x && y >= top {
+                Some(8)
+            } else {
+                None
+            }
+        })
+        .unwrap_or(0)
+}
+
+fn ground(seed: u64, rows: usize, x: usize, y: usize, depth: usize) -> u8 {
+    [(
+        rows - y,
+        depth > 28
+            && (fbm(seed, 12, x, y, 150).abs_diff(512) < 12 + 10 * (rows - y < 260) as usize
+                || fbm(seed, 13, x, y, 220) > 700 - 90 * (rows - y < 260) as usize),
+    )]
+    .map(|(floor, hollow)| {
+        if hollow {
+            if floor <= 150 {
+                13
+            } else if floor <= 330 {
+                3
+            } else if depth < 110 {
+                1
+            } else {
+                2
+            }
+        } else if depth == 0 {
+            if desert(seed, x) { 6 } else { 4 }
+        } else if desert(seed, x) && depth < 36 + noise(seed.wrapping_add(41), x, 0, 24) / 16 {
+            6
+        } else if floor < 30 + fbm(seed, 24, x, y, 50) / 24 {
+            13
+        } else if depth + fbm(seed, 10, x, y, 56) / 3 < 340 || (depth < 1300 && fbm(seed, 11, x, y, 40) > 760) {
+            if depth < 420 && noise(seed.wrapping_add(22), x, y, 24) > 880 { 7 } else { 5 }
+        } else if depth > 40 && noise(seed.wrapping_add(20), x, y, 16) > 885 {
+            10
+        } else if depth > 140 && noise(seed.wrapping_add(21), x, y, 14) > 905 {
+            11
+        } else if depth < 500 && noise(seed.wrapping_add(22), x, y, 24) > 880 {
+            7
+        } else {
+            9
+        }
+    })[0]
+}
+
+fn tile(seed: u64, rows: usize, heights: &[usize], x: usize, y: usize) -> u8 {
+    if y < heights[x] {
+        tree(seed, heights, x, y)
+    } else {
+        ground(seed, rows, x, y, y - heights[x])
+    }
+}
+
+fn steps(zoom: usize) -> i64 {
+    [4096, 2048, 1024, 512, 256, 128, 64, 32][zoom]
+}
+
+fn drive(
+    (x, y, zoom): (i64, i64, usize),
+    key: u8,
+    (pointer_x, pointer_y): (usize, usize),
+    (width, height): (usize, usize),
+    (columns, rows): (usize, usize),
+) -> (i64, i64, usize) {
+    [(
+        match key {
+            b'+' => (zoom + 1).min(7),
+            b'-' => zoom.saturating_sub(1),
+            _ => zoom,
+        },
+        12 * steps(zoom),
+    )]
+    .map(|(next, shift)| {
+        (
+            (x + (pointer_x as i64 - width as i64 / 2) * (steps(zoom) - steps(next))
+                + match key {
+                    b'd' => shift,
+                    b'a' => -shift,
+                    _ => 0,
+                })
+            .clamp(0, columns as i64 * 1024),
+            (y + (pointer_y as i64 - height as i64 / 2) * (steps(zoom) - steps(next))
+                + match key {
+                    b's' => shift,
+                    b'w' => -shift,
+                    _ => 0,
+                })
+            .clamp(0, rows as i64 * 1024),
+            next,
+        )
+    })[0]
+}
+
+fn darken(color: u32) -> u32 {
+    (0..3).fold(0xFF00_0000, |mixed, channel| mixed | ((color >> (8 * channel) & 255) * 100 / 256) << (8 * channel))
+}
+
+fn texel(id: u8, x: usize, y: usize) -> u32 {
+    match id {
+        1 => darken(texel(5, x, y)),
+        2 => darken(texel(9, x, y)),
+        3 => 0xFF14_0A0A,
+        _ => tiles::PALETTES[id as usize - 4][(tiles::TEXELS[id as usize - 4][y * 16 + x] - 65) as usize],
+    }
+}
+
+fn average(id: u8) -> u32 {
+    match id {
+        0 => 0,
+        10 => 0xFF2C_2C34,
+        11 => 0xFF3C_82D0,
+        _ => (0..3).fold(0xFF00_0000, |mixed, channel| {
+            mixed | ((0..256).map(|index| texel(id, index % 16, index / 16) >> (8 * channel) & 255).sum::<u32>() / 256) << (8 * channel)
+        }),
+    }
+}
+
+fn sky(pixels: &[core::sync::atomic::AtomicU32], width: usize, height: usize) {
+    pixels.iter().enumerate().for_each(|(index, pixel)| {
+        pixel.store(
+            (0..3).fold(0xFF00_0000, |mixed, channel| {
+                mixed
+                    | (lerp([59, 143, 224][channel], [196, 230, 255][channel], index / width * 256 / height) as u32)
+                        << (8 * channel)
+            }),
+            core::sync::atomic::Ordering::Relaxed,
+        )
+    });
+}
+
+fn cover(pixels: &[core::sync::atomic::AtomicU32], width: usize, height: usize, image: (usize, usize, &[u32])) {
+    for (from_width, from_height) in [if width * image.1 >= height * image.0 {
+        (image.0, height * image.0 / width)
+    } else {
+        (width * image.1 / height, image.1)
+    }] {
+        draw(
+            pixels,
+            width,
+            (image.0, image.2),
+            (0, 0, width, height),
+            ((image.0 - from_width) / 2, (image.1 - from_height) / 2, from_width, from_height),
+        )
+    }
+}
+
+fn view(
+    pixels: &[core::sync::atomic::AtomicU32],
+    (width, height): (usize, usize),
+    (columns, rows): (usize, usize),
+    world: &[u8],
+    colors: &[u32; 14],
+    (x, y, zoom): (i64, i64, usize),
+) {
+    for step in [steps(zoom)] {
+        (0..height).for_each(|row| {
+            for v in [y + (row as i64 - height as i64 / 2) * step] {
+                (0..width).for_each(|column| {
+                    for u in [x + (column as i64 - width as i64 / 2) * step] {
+                        Some((u >> 10, v >> 10))
+                            .filter(|&(_, tile_y)| tile_y >= 0)
+                            .and_then(|(tile_x, tile_y)| {
+                                if tile_x < 0 || tile_x >= columns as i64 || tile_y >= rows as i64 {
+                                    Some(0xFF0C_0C0E)
+                                } else {
+                                    Some(world[tile_y as usize * columns + tile_x as usize])
+                                        .filter(|&id| id > 0)
+                                        .map(|id| {
+                                            if zoom >= 5 {
+                                                texel(id, (u >> 6 & 15) as usize, (v >> 6 & 15) as usize)
+                                            } else {
+                                                colors[id as usize]
+                                            }
+                                        })
+                                }
+                            })
+                            .into_iter()
+                            .for_each(|color| {
+                                pixels[row * width + column].store(color, core::sync::atomic::Ordering::Relaxed)
+                            })
+                    }
+                })
+            }
+        })
+    }
 }
 
 pub fn gui(
@@ -85,129 +333,103 @@ pub fn gui(
     width: usize,
     present: impl Fn(),
     halt: impl Fn() -> bool,
+    input: impl Fn() -> Option<u8>,
+    pointer: impl Fn() -> (usize, usize),
     background: (usize, usize, &[u32]),
     sprites: &[(usize, usize, &[u32])],
     world: Option<u64>,
 ) {
     checker(pixels, width);
-    for (height, shown) in [(
-        pixels.len() / width,
-        sprites.iter().filter(|image| usable(image) && world.is_none()).count(),
-    )] {
-        Some(background)
-            .filter(usable)
-            .into_iter()
-            .for_each(|(image_width, image_height, data)| {
-                for (from_width, from_height) in [if width * image_height >= height * image_width {
-                    (image_width, height * image_width / width)
-                } else {
-                    (width * image_height / height, image_height)
-                }] {
-                    draw(
-                        pixels,
-                        width,
-                        (image_width, data),
-                        (0, 0, width, height),
-                        (
-                            (image_width - from_width) / 2,
-                            (image_height - from_height) / 2,
-                            from_width,
-                            from_height,
-                        ),
-                    )
-                }
-            });
-        for columns in [(1..=shown).find(|columns| columns * columns >= shown).unwrap_or(1)] {
-            sprites
-                .iter()
-                .filter(|image| usable(image) && world.is_none())
-                .enumerate()
-                .for_each(|(index, &(image_width, image_height, data))| {
-                    for (cell_width, cell_height) in [(width / columns, height / shown.div_ceil(columns))] {
-                        for (box_width, box_height) in [(cell_width * 9 / 10, cell_height * 9 / 10)] {
-                            for (draw_width, draw_height) in [(box_width / image_width)
-                                .min(box_height / image_height)]
-                            .map(|factor| {
-                                if factor > 0 {
-                                    (image_width * factor, image_height * factor)
-                                } else if image_width * box_height >= image_height * box_width {
-                                    (box_width, image_height * box_width / image_width)
-                                } else {
-                                    (image_width * box_height / image_height, box_height)
-                                }
-                            }) {
-                                for (draw_width, draw_height) in [(draw_width.max(1), draw_height.max(1))] {
-                                    draw(
-                                        pixels,
-                                        width,
-                                        (image_width, data),
-                                        (
-                                            index % columns * cell_width
-                                                + cell_width.saturating_sub(draw_width) / 2,
-                                            index / columns * cell_height
-                                                + cell_height.saturating_sub(draw_height) / 2,
-                                            draw_width,
-                                            draw_height,
-                                        ),
-                                        (0, 0, image_width, image_height),
-                                    )
+    for (height, shown) in [(pixels.len() / width, sprites.iter().filter(|image| usable(image)).count())] {
+        world.map_or_else(
+            || {
+                Some(background).filter(usable).into_iter().for_each(|image| cover(pixels, width, height, image));
+                for columns in [(1..=shown).find(|columns| columns * columns >= shown).unwrap_or(1)] {
+                    sprites
+                        .iter()
+                        .filter(|image| usable(image))
+                        .enumerate()
+                        .for_each(|(index, &(image_width, image_height, data))| {
+                            for (cell_width, cell_height) in [(width / columns, height / shown.div_ceil(columns))] {
+                                for (box_width, box_height) in [(cell_width * 9 / 10, cell_height * 9 / 10)] {
+                                    for (draw_width, draw_height) in [(box_width / image_width).min(box_height / image_height)]
+                                        .map(|factor| {
+                                            if factor > 0 {
+                                                (image_width * factor, image_height * factor)
+                                            } else if image_width * box_height >= image_height * box_width {
+                                                (box_width, image_height * box_width / image_width)
+                                            } else {
+                                                (image_width * box_height / image_height, box_height)
+                                            }
+                                        })
+                                    {
+                                        for (draw_width, draw_height) in [(draw_width.max(1), draw_height.max(1))] {
+                                            draw(
+                                                pixels,
+                                                width,
+                                                (image_width, data),
+                                                (
+                                                    index % columns * cell_width + cell_width.saturating_sub(draw_width) / 2,
+                                                    index / columns * cell_height + cell_height.saturating_sub(draw_height) / 2,
+                                                    draw_width,
+                                                    draw_height,
+                                                ),
+                                                (0, 0, image_width, image_height),
+                                            )
+                                        }
+                                    }
                                 }
                             }
+                        })
+                }
+                present();
+                while halt() {}
+            },
+            |seed| {
+                sky(pixels, width, height);
+                present();
+                for (columns, rows) in [(3840, 2160)] {
+                    for (heights, colors) in [(
+                        (0..columns).map(|x| surface(seed, x)).collect::<Vec<_>>(),
+                        core::array::from_fn::<u32, 14, _>(|id| average(id as u8)),
+                    )] {
+                        for grid in [(0..columns * rows)
+                            .map(|index| tile(seed, rows, &heights, index % columns, index / columns))
+                            .collect::<Vec<u8>>()]
+                        {
+                            core::iter::successors(
+                                Some((
+                                    columns as i64 * 512,
+                                    rows as i64 * 512,
+                                    (0..8)
+                                        .rev()
+                                        .find(|&zoom| {
+                                            columns as i64 * 1024 / steps(zoom) <= width as i64
+                                                && rows as i64 * 1024 / steps(zoom) <= height as i64
+                                        })
+                                        .unwrap_or(0),
+                                )),
+                                |&camera| {
+                                    Some(halt()).filter(|&on| on).map(|_| {
+                                        core::iter::from_fn(|| input()).fold(camera, |camera, key| {
+                                            drive(camera, key, pointer(), (width, height), (columns, rows))
+                                        })
+                                    })
+                                },
+                            )
+                            .for_each(|camera| {
+                                Some(background)
+                                    .filter(usable)
+                                    .map_or_else(|| sky(pixels, width, height), |image| cover(pixels, width, height, image));
+                                view(pixels, (width, height), (columns, rows), &grid, &colors, camera);
+                                present();
+                            })
                         }
                     }
-                })
-        }
-        world.into_iter().for_each(|seed| {
-            sprites
-                .iter()
-                .find(|image| usable(image))
-                .into_iter()
-                .for_each(|&(reference_width, reference_height, _)| {
-                    for (cell_width, cell_height) in [(width / 25 / reference_width).min(height / 12 / reference_height)]
-                        .map(|factor| {
-                            if factor > 0 {
-                                (reference_width * factor, reference_height * factor)
-                            } else {
-                                ((width / 25).max(1), (height / 12).max(1))
-                            }
-                        })
-                    {
-                        (0..25 * 12_usize).for_each(|cell| {
-                            for (column, row) in [(cell % 25, cell / 25)] {
-                                row.checked_sub(top(seed, column))
-                                    .and_then(|depth| {
-                                        (match depth {
-                                            0 => &[1, 0][..],
-                                            1..=2 => &[0, 1][..],
-                                            _ if hash(seed, column, row) % 9 == 0 => &[3, 2, 0, 1][..],
-                                            _ => &[2, 0, 1][..],
-                                        })
-                                        .iter()
-                                        .find_map(|&index| sprites.get(index).filter(|image| usable(image)))
-                                    })
-                                    .into_iter()
-                                    .for_each(|&(image_width, image_height, data)| {
-                                        draw(
-                                            pixels,
-                                            width,
-                                            (image_width, data),
-                                            (
-                                                width.saturating_sub(25 * cell_width) / 2 + column * cell_width,
-                                                height.saturating_sub(12 * cell_height) / 2 + row * cell_height,
-                                                cell_width,
-                                                cell_height,
-                                            ),
-                                            (0, 0, image_width, image_height),
-                                        )
-                                    })
-                            }
-                        })
-                    }
-                })
-        })
+                }
+            },
+        )
     }
-    present();
-    while halt() {}
 }
 
 pub fn cli(

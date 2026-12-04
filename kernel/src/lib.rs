@@ -413,6 +413,7 @@ pub fn gui(
                             })
                             .collect::<Vec<u8>>()]
                         {
+                            for back in [(0..width * height).map(|_| core::sync::atomic::AtomicU32::new(0)).collect::<Vec<_>>()] {
                             core::iter::successors(
                                 Some((
                                     columns as i64 * 512,
@@ -436,10 +437,14 @@ pub fn gui(
                             .for_each(|camera| {
                                 Some(background)
                                     .filter(usable)
-                                    .map_or_else(|| sky(pixels, width, height), |image| cover(pixels, width, height, image));
-                                view(pixels, (width, height), (columns, rows), &grid, &colors, camera);
+                                    .map_or_else(|| sky(&back, width, height), |image| cover(&back, width, height, image));
+                                view(&back, (width, height), (columns, rows), &grid, &colors, camera);
+                                back.iter()
+                                    .zip(pixels)
+                                    .for_each(|(from, to)| to.store(from.load(core::sync::atomic::Ordering::Relaxed), core::sync::atomic::Ordering::Relaxed));
                                 present();
                             })
+                            }
                         }
                     }
                 }

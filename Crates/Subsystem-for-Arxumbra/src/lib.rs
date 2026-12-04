@@ -2176,7 +2176,7 @@ Some(i @ 16..=25) if *view == 5 => {
                                         ptr.map_or(0, |p| ((p.x.max(0.0) as u32) << 16) | (p.y.max(0.0) as u32 & 0xFFFF)),
                                         std::sync::atomic::Ordering::Relaxed,
                                     );
-                                    [
+                                    Some([
                                         (bevy::input::keyboard::KeyCode::KeyW, b'w', false),
                                         (bevy::input::keyboard::KeyCode::ArrowUp, b'w', false),
                                         (bevy::input::keyboard::KeyCode::KeyA, b'a', false),
@@ -2192,12 +2192,14 @@ Some(i @ 16..=25) if *view == 5 => {
                                     ]
                                     .iter()
                                     .filter(|(key, _, once)| keys.just_pressed(*key) || (!*once && keys.pressed(*key)))
-                                    .for_each(|(_, byte, once)| {
-                                        (0..if *once { 1 } else { (dt * 60.0).round().max(1.0) as usize }).for_each(|_| {
-                                            tx.send(*byte).ok();
-                                        });
-                                    });
-                                    thread.unpark();
+                                    .flat_map(|(_, byte, once)| std::iter::repeat_n(*byte, if *once { 1 } else { (dt * 60.0).round().max(1.0) as usize }))
+                                    .map(|byte| {
+                                        tx.send(byte).ok();
+                                    })
+                                    .count())
+                                    .filter(|&sent| sent > 0)
+                                    .into_iter()
+                                    .for_each(|_| thread.unpark());
                                 });
                             machine.iter_mut().for_each(|(pixels, generation, _, _, seen, _, _)| {
                                 Some(generation.load(std::sync::atomic::Ordering::Acquire))

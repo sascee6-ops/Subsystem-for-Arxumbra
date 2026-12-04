@@ -425,6 +425,8 @@ jobs:
               import -window root "$f"
               echo "$1|$(dur $T0 $(now))|$(cpu_ms)|$(rss_thr)|$(identify -format '%[fx:mean*255]' "$f")|$(md5sum "$f" | cut -c1-12)|$(wc -c < "$f")" >> "$TEL/shots.tsv"
             }
+            ready() { sleep 3; for i in $(seq 1 40); do c=$(import -window root -crop 1x1+810+812 +repage -depth 8 txt:- | tail -1 | grep -o '#[0-9A-F]\{6\}'); case "$c" in '#F0F0F0'|'#202A3A') sleep 2;; *) break;; esac; done; sleep 1; }
+            unzoom() { for i in $(seq 1 "$1"); do xdotool keydown minus; sleep 0.4; xdotool keyup minus; sleep 0.4; done; }
             zoom() { for i in $(seq 1 "$1"); do xdotool keydown equal; sleep 0.4; xdotool keyup equal; sleep 0.4; done; }
             at() { xdotool mousemove "$1" "$2"; sleep 0.5; }
             tap() { at "$1" "$2"; xdotool click 1; sleep 0.4; }
@@ -502,13 +504,14 @@ jobs:
             tap 570 726; xdotool mousemove 1500 900; shot 22j-gui-generation-cleared 1.2
             tap 452 726; xdotool mousemove 1500 900; sleep 0.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
-            tap 652 218; xdotool mousemove 1500 900; sleep 12; shot 23c-map-overview 1
+            tap 652 218; xdotool mousemove 1500 900; ready; shot 23c-map-overview 1
             sy=$(import -window root -crop 1x500+960+0 +repage -depth 8 rgb:- | od -An -tu1 -v -w3 | awk '$3<$1||$3<$2{print NR-1; exit}')
             at 960 "${sy:-150}"
             zoom 3; sleep 1; shot 23d-map-zoom-hills 1
             zoom 2; sleep 1; shot 23e-map-zoom-tiles 1
             xdotool keydown d; sleep 2; xdotool keyup d; sleep 1; shot 23f-map-pan-right 0.5
-            xdotool keydown s; sleep 6; xdotool keyup s; sleep 1; shot 23g-map-underground 0.5
+            xdotool keydown s; sleep 5; xdotool keyup s; sleep 1; shot 23g-map-underground 0.5
+            unzoom 1; sleep 1; shot 23h-map-underground-wide 0.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
             tap 1362 218; xdotool mousemove 1500 900; shot 24-os-editor 1.5
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
@@ -524,7 +527,7 @@ jobs:
             for n in $(seq 1 40); do xdotool key Return; done; xdotool type --delay 40 "last line after scroll"; sleep 0.5; shot 32-cli-scrolled 0.3
             sleep 4
             hold_esc; xdotool mousemove 1500 900; sleep 1.5
-            tap 652 218; xdotool mousemove 1500 900; sleep 12; shot 33-gui-fullscreen 1
+            tap 652 218; xdotool mousemove 1500 900; ready; shot 33-gui-fullscreen 1
             hold_esc; xdotool mousemove 900 900; shot 34-registry-final 1.5
             C0=$(cpu_ms)
             sleep 10
@@ -563,7 +566,7 @@ jobs:
               xdotool windowfocus "$WID"
               tap 140 186; xdotool mousemove 900 700; sleep 1
               tap 656 158; xdotool mousemove 1500 900; shot 35-persisted-laboratory 2
-              tap 652 218; xdotool mousemove 1500 900; sleep 12; shot 37-persisted-gui-fullscreen 1
+              tap 652 218; xdotool mousemove 1500 900; ready; shot 37-persisted-gui-fullscreen 1
               hold_esc; xdotool mousemove 900 700; sleep 1.5
               tap 656 158; xdotool mousemove 1500 900; sleep 1.5
               tap 966 218; xdotool mousemove 1500 900; shot 36-persisted-cli-editor 1.5

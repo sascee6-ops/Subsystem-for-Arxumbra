@@ -258,6 +258,17 @@ fn average(id: u8) -> u32 {
     }
 }
 
+fn bar(pixels: &[core::sync::atomic::AtomicU32], width: usize, height: usize, part: usize) {
+    (height * 3 / 4..(height * 3 / 4 + 8).min(height)).for_each(|y| {
+        (0..320.min(width)).for_each(|dx| {
+            pixels[y * width + (width - 320.min(width)) / 2 + dx].store(
+                [0xFF3A_2A20, 0xFFF0_F0F0][(dx < part * 20) as usize],
+                core::sync::atomic::Ordering::Relaxed,
+            )
+        })
+    });
+}
+
 fn sky(pixels: &[core::sync::atomic::AtomicU32], width: usize, height: usize) {
     pixels.iter().enumerate().for_each(|(index, pixel)| {
         pixel.store(
@@ -393,8 +404,13 @@ pub fn gui(
                         (0..columns).map(|x| surface(seed, x)).collect::<Vec<_>>(),
                         core::array::from_fn::<u32, 14, _>(|id| average(id as u8)),
                     )] {
-                        for grid in [(0..columns * rows)
-                            .map(|index| tile(seed, rows, &heights, index % columns, index / columns))
+                        for grid in [(0..16)
+                            .flat_map(|part| {
+                                bar(pixels, width, height, part);
+                                present();
+                                (part * columns * rows / 16..(part + 1) * columns * rows / 16)
+                                    .map(|index| tile(seed, rows, &heights, index % columns, index / columns))
+                            })
                             .collect::<Vec<u8>>()]
                         {
                             core::iter::successors(

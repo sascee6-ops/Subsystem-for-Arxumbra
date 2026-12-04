@@ -44,6 +44,7 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config "target.aarch64-linux-android.linker='$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang'" \
           --config 'target.aarch64-linux-android.rustflags=["-C","target-cpu=generic","-C","link-arg=-Wl,-z,max-page-size=16384"]' \
           --target aarch64-linux-android --lib
@@ -126,6 +127,7 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config "target.x86_64-linux-android.linker='$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android24-clang'" \
           --config 'target.x86_64-linux-android.rustflags=["-C","target-cpu=generic","-C","link-arg=-Wl,-z,max-page-size=16384"]' \
           --target x86_64-linux-android --lib
@@ -208,6 +210,7 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'target.aarch64-apple-ios.rustflags=["-C","target-cpu=generic"]' \
           --target aarch64-apple-ios --bin subsystem-for-arxumbra
         mkdir -p dist/ios/Payload/Subsystem-for-Arxumbra.app
@@ -288,8 +291,10 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'profile.dev.codegen-backend="cranelift"' \
           --config 'profile.dev.package."*".codegen-backend="llvm"' \
+          --config 'profile.dev.package.kernel.codegen-backend="llvm"' \
           --config 'profile.dev.build-override.codegen-backend="llvm"' \
           --config 'target.aarch64-unknown-linux-gnu.rustflags=["-C","linker-features=+lld","-C","link-self-contained=+linker","-Z","unstable-options","-C","link-arg=-Wl,--whole-archive","-C","link-arg=-l:libgcc_eh.a","-C","link-arg=-Wl,--no-whole-archive"]' \
           --target aarch64-unknown-linux-gnu --bin subsystem-for-arxumbra
@@ -344,8 +349,10 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'profile.dev.codegen-backend="cranelift"' \
           --config 'profile.dev.package."*".codegen-backend="llvm"' \
+          --config 'profile.dev.package.kernel.codegen-backend="llvm"' \
           --config 'profile.dev.build-override.codegen-backend="llvm"' \
           --config 'target.x86_64-unknown-linux-gnu.rustflags=["-C","linker-features=+lld","-C","link-self-contained=+linker","-Z","unstable-options","-C","link-arg=-Wl,--whole-archive","-C","link-arg=-l:libgcc_eh.a","-C","link-arg=-Wl,--no-whole-archive","-Z","pre-link-arg=-Wl,-u,__popcountdi2","-Z","pre-link-arg=-l:libgcc.a"]' \
           --target x86_64-unknown-linux-gnu --bin subsystem-for-arxumbra
@@ -400,8 +407,10 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'profile.dev.codegen-backend="cranelift"' \
           --config 'profile.dev.package."*".codegen-backend="llvm"' \
+          --config 'profile.dev.package.kernel.codegen-backend="llvm"' \
           --config 'profile.dev.build-override.codegen-backend="llvm"' \
           --config 'target.aarch64-apple-darwin.rustflags=[]' \
           --target aarch64-apple-darwin --bin subsystem-for-arxumbra
@@ -456,8 +465,10 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'profile.dev.codegen-backend="cranelift"' \
           --config 'profile.dev.package."*".codegen-backend="llvm"' \
+          --config 'profile.dev.package.kernel.codegen-backend="llvm"' \
           --config 'profile.dev.build-override.codegen-backend="llvm"' \
           --config 'target.x86_64-apple-darwin.rustflags=[]' \
           --target x86_64-apple-darwin --bin subsystem-for-arxumbra
@@ -512,6 +523,7 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'target.aarch64-pc-windows-msvc.rustflags=["-C","target-cpu=generic","-C","linker=rust-lld","-C","target-feature=+crt-static"]' \
           --target aarch64-pc-windows-msvc --bin subsystem-for-arxumbra
         mkdir dist
@@ -564,8 +576,10 @@ jobs:
           --config 'profile.dev.build-override.opt-level=0' \
           --config 'profile.dev.build-override.codegen-units=256' \
           --config 'profile.dev.build-override.debug=false' \
+          --config 'profile.dev.package.kernel.opt-level=3' \
           --config 'profile.dev.codegen-backend="cranelift"' \
           --config 'profile.dev.package."*".codegen-backend="llvm"' \
+          --config 'profile.dev.package.kernel.codegen-backend="llvm"' \
           --config 'profile.dev.build-override.codegen-backend="llvm"' \
           --config 'target.x86_64-pc-windows-msvc.rustflags=["-C","linker=rust-lld","-C","target-feature=+crt-static"]' \
           --target x86_64-pc-windows-msvc --bin subsystem-for-arxumbra

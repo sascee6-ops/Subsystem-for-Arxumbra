@@ -258,6 +258,26 @@ fn average(id: u8) -> u32 {
     }
 }
 
+fn generate(seed: u64, columns: usize, rows: usize, heights: &[usize], step: &dyn Fn(usize)) -> Vec<u8> {
+    (0..16)
+        .flat_map(|part| {
+            step(part);
+            (part * columns * rows / 16..(part + 1) * columns * rows / 16)
+                .map(|index| tile(seed, rows, heights, index % columns, index / columns))
+        })
+        .collect()
+}
+
+fn buffer(length: usize) -> Vec<core::sync::atomic::AtomicU32> {
+    (0..length).map(|_| core::sync::atomic::AtomicU32::new(0)).collect()
+}
+
+fn flush(from: &[core::sync::atomic::AtomicU32], to: &[core::sync::atomic::AtomicU32]) {
+    from.iter()
+        .zip(to)
+        .for_each(|(from, to)| to.store(from.load(core::sync::atomic::Ordering::Relaxed), core::sync::atomic::Ordering::Relaxed));
+}
+
 fn bar(pixels: &[core::sync::atomic::AtomicU32], width: usize, height: usize, part: usize) {
     (height * 3 / 4..(height * 3 / 4 + 8).min(height)).for_each(|y| {
         (0..320.min(width)).for_each(|dx| {
@@ -404,46 +424,45 @@ pub fn gui(
                         (0..columns).map(|x| surface(seed, x)).collect::<Vec<_>>(),
                         core::array::from_fn::<u32, 14, _>(|id| average(id as u8)),
                     )] {
-                        for grid in [(0..16)
-                            .flat_map(|part| {
-                                bar(pixels, width, height, part);
-                                present();
-                                (part * columns * rows / 16..(part + 1) * columns * rows / 16)
-                                    .map(|index| tile(seed, rows, &heights, index % columns, index / columns))
-                            })
-                            .collect::<Vec<u8>>()]
-                        {
-                            for back in [(0..width * height).map(|_| core::sync::atomic::AtomicU32::new(0)).collect::<Vec<_>>()] {
-                            core::iter::successors(
-                                Some((
-                                    columns as i64 * 512,
-                                    rows as i64 * 512,
-                                    (0..8)
-                                        .rev()
-                                        .find(|&zoom| {
-                                            columns as i64 * 1024 / steps(zoom) <= width as i64
-                                                && rows as i64 * 1024 / steps(zoom) <= height as i64
-                                        })
-                                        .unwrap_or(0),
-                                )),
-                                |&camera| {
-                                    Some(halt()).filter(|&on| on).map(|_| {
-                                        core::iter::from_fn(|| input()).fold(camera, |camera, key| {
-                                            drive(camera, key, pointer(), (width, height), (columns, rows))
-                                        })
+                        for grid in [generate(seed, columns, rows, &heights, &|part| {
+                            bar(pixels, width, height, part);
+                            present();
+                        })] {
+                            for back in [buffer(width * height)] {
+                                core::iter::repeat(())
+                                    .scan(
+                                        (
+                                            (
+                                                columns as i64 * 512,
+                                                rows as i64 * 512,
+                                                (0..8)
+                                                    .rev()
+                                                    .find(|&zoom| {
+                                                        columns as i64 * 1024 / steps(zoom) <= width as i64
+                                                            && rows as i64 * 1024 / steps(zoom) <= height as i64
+                                                    })
+                                                    .unwrap_or(0),
+                                            ),
+                                            true,
+                                        ),
+                                        |(camera, first), _| {
+                                            Some(*first || halt()).filter(|&on| on).map(|_| {
+                                                *first = false;
+                                                *camera = core::iter::from_fn(|| input()).fold(*camera, |camera, key| {
+                                                    drive(camera, key, pointer(), (width, height), (columns, rows))
+                                                });
+                                                *camera
+                                            })
+                                        },
+                                    )
+                                    .for_each(|camera| {
+                                        Some(background)
+                                            .filter(usable)
+                                            .map_or_else(|| sky(&back, width, height), |image| cover(&back, width, height, image));
+                                        view(&back, (width, height), (columns, rows), &grid, &colors, camera);
+                                        flush(&back, pixels);
+                                        present();
                                     })
-                                },
-                            )
-                            .for_each(|camera| {
-                                Some(background)
-                                    .filter(usable)
-                                    .map_or_else(|| sky(&back, width, height), |image| cover(&back, width, height, image));
-                                view(&back, (width, height), (columns, rows), &grid, &colors, camera);
-                                back.iter()
-                                    .zip(pixels)
-                                    .for_each(|(from, to)| to.store(from.load(core::sync::atomic::Ordering::Relaxed), core::sync::atomic::Ordering::Relaxed));
-                                present();
-                            })
                             }
                         }
                     }
